@@ -1,0 +1,46 @@
+import type { ReactElement } from 'react'
+import { Link as RouterLink } from 'react-router'
+import AppBar from '@mui/material/AppBar'
+import Button from '@mui/material/Button'
+import Container from '@mui/material/Container'
+import Link from '@mui/material/Link'
+import Stack from '@mui/material/Stack'
+import Toolbar from '@mui/material/Toolbar'
+import { alpha } from '@mui/material/styles'
+import BrandLogo from '@/components/ui/brand-logo'
+
+/**
+ * Sticky "glass" app bar: translucent white with a backdrop blur, so content and colour show through while
+ * scrolling.
+ *
+ * @returns the application header.
+ *
+ * @author Daniel La Rotta
+ * @version 2026-12-12
+ * @since 1.0.0
+ */
+export default function AppHeader(): ReactElement {
+  return (
+    <AppBar
+      position="sticky"
+      sx={(theme) => ({
+        backgroundColor: alpha(theme.palette.background.paper, 0.72),
+        backdropFilter: 'saturate(180%) blur(12px)',
+        borderBottom: `1px solid ${theme.palette.divider}`,
+      })}
+    >
+      <Container maxWidth="lg">
+        <Toolbar disableGutters sx={{ gap: 2, minHeight: { xs: 64, md: 72 } }}>
+          <Link component={RouterLink} to="/" aria-label="Blossom home" sx={{ display: 'flex' }}>
+            <BrandLogo height={26} />
+          </Link>
+          <Stack direction="row" spacing={1} sx={{ ml: 'auto' }}>
+            <Button component={RouterLink} to="/products" color="primary">
+              Shop
+            </Button>
+          </Stack>
+        </Toolbar>
+      </Container>
+    </AppBar>
+  )
+}
