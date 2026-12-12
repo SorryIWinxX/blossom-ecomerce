@@ -1,12 +1,11 @@
-import { Suspense, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { Outlet } from 'react-router'
 import Box from '@mui/material/Box'
 import AppFooter from '@/components/layout/app-footer'
 import AppHeader from '@/components/layout/app-header'
-import PageLoader from '@/components/ui/page-loader'
 
 /**
- * Single layout shared by every route: header, lazily loaded screen and footer.
+ * Single layout shared by every route: header, current screen and footer.
  *
  * @returns the page shell.
  *
@@ -19,9 +18,7 @@ export default function AppLayout(): ReactElement {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
       <AppHeader />
       <Box component="main" sx={{ flex: 1 }}>
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <Outlet />
       </Box>
       <AppFooter />
     </Box>
