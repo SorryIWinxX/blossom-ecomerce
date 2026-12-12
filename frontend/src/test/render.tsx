@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Provider } from 'react-redux'
-import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { createMemoryRouter, type RouteObject } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
 import { ThemeProvider } from '@mui/material/styles'
 import { render, type RenderResult } from '@testing-library/react'
 import { createStore, type AppStore, type RootState } from '@/app/store'
