@@ -1,5 +1,5 @@
-import { useState, type ReactElement } from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -30,7 +30,24 @@ export default function UserMenu(): ReactElement {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const user = useAppSelector(selectCurrentUser)
+  const location = useLocation()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  // Set while leaving the current page to sign out; see signOut.
+  const signingOut = useRef(false)
+
+  const finishSignOut = useCallback((): void => {
+    dispatch(signedOut())
+    // Drop cached data of the previous user.
+    dispatch(api.util.resetApiState())
+  }, [dispatch])
+
+  // Effects run after the new page is committed, so the private page (and its guard) is already gone here.
+  useEffect(() => {
+    if (signingOut.current && location.pathname === '/') {
+      signingOut.current = false
+      finishSignOut()
+    }
+  }, [location.pathname, finishSignOut])
 
   if (!user) {
     return (
@@ -42,12 +59,18 @@ export default function UserMenu(): ReactElement {
 
   const close = (): void => setAnchor(null)
 
+  /**
+   * Signs out and goes home. Closing the session while a private page is still rendered would make its guard
+   * redirect to the login screen, so away from home the session is closed only once home is shown.
+   */
   const signOut = (): void => {
     close()
+    if (location.pathname === '/') {
+      finishSignOut()
+      return
+    }
+    signingOut.current = true
     void navigate('/', { replace: true })
-    dispatch(signedOut())
-    // Drop cached data of the previous user.
-    dispatch(api.util.resetApiState())
   }
 
   return (
