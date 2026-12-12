@@ -32,6 +32,9 @@ public class SecurityConfiguration {
 
     /** Routes reachable without authentication. */
     static final String[] PUBLIC_PATHS = {
+        "/",
+        "/index.html",
+        "/brand/**",
         "/api/health",
         "/api-docs/**",
         "/swagger-ui/**",
