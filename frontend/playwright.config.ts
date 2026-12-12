@@ -1,0 +1,24 @@
+import { defineConfig, devices } from '@playwright/test'
+
+/**
+ * End-to-end tests run against the real stack started with `docker compose up` (PostgreSQL + Spring Boot + nginx).
+ * Override the target with E2E_BASE_URL, for example http://localhost:5173 for the Vite dev server.
+ *
+ * @author Daniel La Rotta
+ * @version 2026-12-12
+ * @since 1.0.0
+ */
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: process.env.E2E_BASE_URL ?? 'http://localhost',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  projects: [{ name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } }],
+})
