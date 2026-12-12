@@ -34,7 +34,6 @@ public class SecurityConfiguration {
     static final String[] PUBLIC_PATHS = {
         "/",
         "/index.html",
-        "/brand/**",
         "/api/health",
         "/api-docs/**",
         "/swagger-ui/**",
