@@ -11,6 +11,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
  */
 export const api = createApi({
   reducerPath: 'api',
-  baseQuery: fetchBaseQuery({ baseUrl: '/api' }),
+  // Absolute URL on the current origin: works in the browser and in Node-based tests alike.
+  baseQuery: fetchBaseQuery({ baseUrl: `${window.location.origin}/api` }),
   endpoints: () => ({}),
 })
