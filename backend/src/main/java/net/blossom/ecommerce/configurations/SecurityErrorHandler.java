@@ -1,8 +1,6 @@
 package net.blossom.ecommerce.configurations;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -18,10 +16,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import net.blossom.ecommerce.payloads.common.response.ApiErrorResponse;
 
 /**
- * Writes the 401 and 403 responses of the security chain with the same {@code {status, message}} body as every
- * other API error (see {@link ErrorAttributesConfiguration}).
+ * Writes the 401 and 403 responses of the security chain with the same {@link ApiErrorResponse} body as every other
+ * API error (see {@link ApiExceptionHandler}).
  *
  * @author Daniel La Rotta
  * @version 2026-12-12
@@ -80,9 +79,8 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
      */
     private void write(final HttpServletResponse response, final HttpStatus status, final String messageKey)
             throws IOException {
-        final Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", status.value());
-        body.put("message", messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale()));
+        final ApiErrorResponse body = new ApiErrorResponse(status.value(),
+                messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale()));
 
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
