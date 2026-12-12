@@ -32,3 +32,6 @@ frontend/playwright/.cache/
 # Local AI agent instructions
 CLAUDE.md
 AGENTS.md
+
+# Playwright MCP scratch output
+.playwright-mcp/
