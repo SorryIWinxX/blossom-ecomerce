@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: blossom-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-blossom}
+      POSTGRES_USER: ${POSTGRES_USER:-blossom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blossom}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Scripts run once, in name order, when the data volume is empty.
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
