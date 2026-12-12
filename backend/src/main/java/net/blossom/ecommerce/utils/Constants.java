@@ -17,6 +17,15 @@ public final class Constants {
     /** Health check endpoint. */
     public static final String HEALTH_PATH = API_BASE_PATH + "/health";
 
+    /** Base path of the authentication endpoints. */
+    public static final String AUTH_PATH = API_BASE_PATH + "/auth";
+
+    /** Registration endpoint. */
+    public static final String AUTH_REGISTER_PATH = AUTH_PATH + "/register";
+
+    /** Login endpoint. */
+    public static final String AUTH_LOGIN_PATH = AUTH_PATH + "/login";
+
     // Health
 
     /** Status reported when the application and its database are reachable. */

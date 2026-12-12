@@ -25,7 +25,7 @@ import net.blossom.ecommerce.payloads.health.response.HealthResponse;
 class HealthServiceTest {
 
     private static final ApplicationProperties PROPERTIES = new ApplicationProperties(
-            "Blossom", "1.0.0", new ApplicationProperties.Cors(List.of()));
+            "Blossom", "1.0.0", new ApplicationProperties.Cors(List.of()), null);
 
     @Test
     void healthReturnsUpWhenConnectionIsValid() throws SQLException {

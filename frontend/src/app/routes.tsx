@@ -20,6 +20,24 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('@/components/home/home-page')).default }),
       },
       {
+        path: 'login',
+        lazy: async () => ({ Component: (await import('@/components/auth/login-page')).default }),
+      },
+      {
+        path: 'register',
+        lazy: async () => ({ Component: (await import('@/components/auth/register-page')).default }),
+      },
+      {
+        // Everything nested here requires a session.
+        lazy: async () => ({ Component: (await import('@/components/auth/private-route')).default }),
+        children: [
+          {
+            path: 'account',
+            lazy: async () => ({ Component: (await import('@/components/account/account-page')).default }),
+          },
+        ],
+      },
+      {
         path: '*',
         lazy: async () => ({ Component: (await import('@/components/not-found/not-found-page')).default }),
       },
