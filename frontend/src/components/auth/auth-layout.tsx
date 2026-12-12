@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { brand } from '@/app/brand'
 import BrandLogo from '@/components/ui/brand-logo'
-import PetalDecoration from '@/components/ui/petal-decoration'
+import BotanicalDecoration from '@/components/ui/botanical-decoration'
 
 /** Properties of {@link AuthLayout}. */
 interface AuthLayoutProps {
@@ -18,7 +18,7 @@ interface AuthLayoutProps {
 }
 
 /**
- * Frame of the sign-in and sign-up screens: a white card floating over the brand gradient with petals, as in the
+ * Frame of the sign-in and sign-up screens: a white card floating over the brand gradient with flowers and leaves, as in the
  * brand's visual style.
  *
  * @param props title, subtitle and content.
@@ -45,7 +45,7 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
         mb: { xs: 4, md: 6 },
       }}
     >
-      <PetalDecoration />
+      <BotanicalDecoration variant="auth" />
       <Card sx={{ position: 'relative', width: '100%', maxWidth: 460, p: { xs: 3, sm: 5 }, boxShadow: 16 }}>
         <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center', mb: 4 }}>
           <BrandLogo kind="icon" height={44} />
