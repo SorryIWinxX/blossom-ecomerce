@@ -7,11 +7,12 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Toolbar from '@mui/material/Toolbar'
 import { alpha } from '@mui/material/styles'
+import UserMenu from '@/components/layout/user-menu'
 import BrandLogo from '@/components/ui/brand-logo'
 
 /**
  * Sticky "glass" app bar: translucent white with a backdrop blur, so content and colour show through while
- * scrolling.
+ * scrolling. It holds the logo, the shop link and the {@link UserMenu}.
  *
  * @returns the application header.
  *
@@ -34,10 +35,11 @@ export default function AppHeader(): ReactElement {
           <Link component={RouterLink} to="/" aria-label="Blossom home" sx={{ display: 'flex' }}>
             <BrandLogo height={26} />
           </Link>
-          <Stack direction="row" spacing={1} sx={{ ml: 'auto' }}>
+          <Stack direction="row" spacing={1} sx={{ ml: 'auto', alignItems: 'center' }}>
             <Button component={RouterLink} to="/products" color="primary">
               Shop
             </Button>
+            <UserMenu />
           </Stack>
         </Toolbar>
       </Container>
