@@ -56,7 +56,9 @@ class HealthControllerIntegrationTest {
     @Test
     void protectedRouteIsRejectedWithoutAuthentication() throws Exception {
         mockMvc.perform(get("/api/orders/me"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
     }
 
     @Test
