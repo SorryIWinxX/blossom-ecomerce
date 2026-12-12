@@ -10,10 +10,11 @@ import { alpha } from '@mui/material/styles'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import { brand } from '@/app/brand'
 import ServiceStatus from '@/components/home/service-status'
-import PetalDecoration from '@/components/ui/petal-decoration'
+import BotanicalDecoration from '@/components/ui/botanical-decoration'
 
 /**
- * Landing page: brand gradient hero with floating petals, calls to action and the live service status.
+ * Landing page: brand gradient hero with flower and leaf illustrations, calls to action and the live service
+ * status.
  *
  * @returns the home page.
  *
@@ -36,7 +37,7 @@ export default function HomePage(): ReactElement {
           py: { xs: 10, md: 16 },
         }}
       >
-        <PetalDecoration />
+        <BotanicalDecoration variant="hero" />
         <Container maxWidth="lg" sx={{ position: 'relative' }}>
           <Stack spacing={3} sx={{ maxWidth: 640 }}>
             <Chip

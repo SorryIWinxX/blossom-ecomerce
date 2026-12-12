@@ -8,11 +8,12 @@ import Stack from '@mui/material/Stack'
 import Toolbar from '@mui/material/Toolbar'
 import { alpha } from '@mui/material/styles'
 import UserMenu from '@/components/layout/user-menu'
+import BotanicalDecoration from '@/components/ui/botanical-decoration'
 import BrandLogo from '@/components/ui/brand-logo'
 
 /**
  * Sticky "glass" app bar: translucent white with a backdrop blur, so content and colour show through while
- * scrolling. It holds the logo, the shop link and the {@link UserMenu}.
+ * scrolling. It holds the logo, the shop link and the {@link UserMenu}, over a few leaves.
  *
  * @returns the application header.
  *
@@ -30,7 +31,8 @@ export default function AppHeader(): ReactElement {
         borderBottom: `1px solid ${theme.palette.divider}`,
       })}
     >
-      <Container maxWidth="lg">
+      <BotanicalDecoration variant="navbar" />
+      <Container maxWidth="lg" sx={{ position: 'relative' }}>
         <Toolbar disableGutters sx={{ gap: 2, minHeight: { xs: 64, md: 72 } }}>
           <Link component={RouterLink} to="/" aria-label="Blossom home" sx={{ display: 'flex' }}>
             <BrandLogo height={26} />

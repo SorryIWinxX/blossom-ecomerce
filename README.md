@@ -45,6 +45,14 @@ cd frontend && npm run lint && npm test && npm run build
 cd frontend && npx playwright install chromium && npm run e2e   # needs the compose stack running
 ```
 
+## Credits
+
+Hero and navbar illustrations come from the Figma Community files
+[Flowers and Leaves Illustrations](https://www.figma.com/community/file/BgSS59KOBYJnkQeCJ9OhL5) and
+[Five kinds of picture leaf material](https://www.figma.com/community/file/0rVyGkcRwAdLP8120jiiS2). Only one instance
+of each illustration is kept in `frontend/src/assets/illustrations/`; the fern and the vine were recoloured to the
+brand palette.
+
 ## Structure
 
 | Folder | Content |
