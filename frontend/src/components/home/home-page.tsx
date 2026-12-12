@@ -43,7 +43,7 @@ export default function HomePage(): ReactElement {
               label="Fresh flowers · Plants · Gifts"
               sx={{ alignSelf: 'flex-start', color: brand.lilac, backgroundColor: alpha(brand.lilac, 0.14) }}
             />
-            <Typography variant="h2" component="h1" sx={{ color: brand.white, fontSize: { xs: '2.5rem', md: '3.75rem' } }}>
+            <Typography variant="h2" component="h1" sx={{ color: brand.white, lineHeight: 1.05, fontSize: { xs: '2.5rem', md: '3.75rem' } }}>
               Flowers that say it <Box component="span" sx={{ color: brand.lime }}>for you</Box>
             </Typography>
             <Typography variant="h6" component="p" sx={{ color: alpha(brand.white, 0.78), fontWeight: 400 }}>
