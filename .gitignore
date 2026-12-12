@@ -1,0 +1,30 @@
+# OS
+.DS_Store
+
+# Editors / local agent configs (contain machine-specific paths)
+.idea/
+.vscode/
+.cursor/
+.gemini/
+.agents/
+.todo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Backend
+backend/target/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+
+# Assignment brief (not part of the deliverable)
+*.pdf
