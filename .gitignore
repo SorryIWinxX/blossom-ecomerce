@@ -28,3 +28,7 @@ frontend/playwright/.cache/
 
 # Assignment brief (not part of the deliverable)
 *.pdf
+
+# Local AI agent instructions
+CLAUDE.md
+AGENTS.md
