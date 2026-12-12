@@ -15,36 +15,68 @@ const tintedShadow = (level: number): string => {
   return `0 ${String(offset)}px ${String(blur)}px ${alpha(brand.violet, 0.06 + level * 0.004)}, 0 1px 2px ${alpha(brand.heading, 0.06)}`
 }
 
+/** Custom tokens added to the MUI palette. */
+declare module '@mui/material/styles' {
+  interface TypeText {
+    /** Colour of titles: brand navy in light mode, white in dark mode. */
+    heading: string
+  }
+}
+
+/** CSS variable of the heading colour, which follows the active colour scheme. */
+const HEADING = 'var(--mui-palette-text-heading)'
+
 /**
  * Blossom theme: Material Design with modern touches inspired by Material 3 Expressive.
  * It uses large rounded shapes, pill buttons, tonal lilac surfaces, violet-tinted elevation and the Outfit typeface
  * as the free alternative to Greycliff CF.
+ *
+ * <p>
+ * It has a light and a dark colour scheme, published as CSS variables and switched with a class on `<html>`
+ * (`.light` / `.dark`), so components never hard-code a colour that only works in one scheme. The dark scheme
+ * builds on the brand's night and plum tones and lifts the violet to lavender to keep text contrast.
+ * </p>
  *
  * @author Daniel La Rotta
  * @version 2026-12-12
  * @since 1.0.0
  */
 export const theme = createTheme({
-  palette: {
-    mode: 'light',
-    primary: { main: brand.violet, light: brand.lavender, dark: '#4436A3', contrastText: brand.white },
-    secondary: { main: brand.lime, light: brand.limeLight, dark: '#7A9C04', contrastText: brand.logo },
-    success: { main: brand.leaf, contrastText: brand.white },
-    error: { main: brand.error },
-    text: { primary: brand.text, secondary: alpha(brand.text, 0.7) },
-    background: { default: brand.surface, paper: brand.white },
-    divider: alpha(brand.violet, 0.12),
+  cssVariables: { colorSchemeSelector: 'class' },
+  colorSchemes: {
+    light: {
+      palette: {
+        primary: { main: brand.violet, light: brand.lavender, dark: '#4436A3', contrastText: brand.white },
+        secondary: { main: brand.lime, light: brand.limeLight, dark: '#7A9C04', contrastText: brand.logo },
+        success: { main: brand.leaf, contrastText: brand.white },
+        error: { main: brand.error },
+        text: { primary: brand.text, secondary: alpha(brand.text, 0.7), heading: brand.heading },
+        background: { default: brand.surface, paper: brand.white },
+        divider: alpha(brand.violet, 0.12),
+      },
+    },
+    dark: {
+      palette: {
+        primary: { main: brand.lavender, light: brand.lilac, dark: brand.violet, contrastText: brand.night },
+        secondary: { main: brand.lime, light: brand.limeLight, dark: '#7A9C04', contrastText: brand.logo },
+        success: { main: brand.limeLight, contrastText: brand.night },
+        error: { main: '#EF6F6C' },
+        text: { primary: '#ECEAFB', secondary: alpha('#ECEAFB', 0.7), heading: brand.white },
+        background: { default: '#0B0A1C', paper: '#17152F' },
+        divider: alpha(brand.lavender, 0.18),
+      },
+    },
   },
   shape: { borderRadius: 16 },
   shadows: Array.from({ length: 25 }, (_, level) => tintedShadow(level)) as Shadows,
   typography: {
     fontFamily: '"Outfit Variable", "Nunito Sans", system-ui, sans-serif',
-    h1: { fontWeight: 700, color: brand.heading, letterSpacing: '-0.03em' },
-    h2: { fontWeight: 700, color: brand.heading, letterSpacing: '-0.02em' },
-    h3: { fontWeight: 700, color: brand.heading, letterSpacing: '-0.02em' },
-    h4: { fontWeight: 700, color: brand.heading },
-    h5: { fontWeight: 600, color: brand.heading },
-    h6: { fontWeight: 600, color: brand.heading },
+    h1: { fontWeight: 700, color: HEADING, letterSpacing: '-0.03em' },
+    h2: { fontWeight: 700, color: HEADING, letterSpacing: '-0.02em' },
+    h3: { fontWeight: 700, color: HEADING, letterSpacing: '-0.02em' },
+    h4: { fontWeight: 700, color: HEADING },
+    h5: { fontWeight: 600, color: HEADING },
+    h6: { fontWeight: 600, color: HEADING },
     button: { fontWeight: 600, textTransform: 'none', letterSpacing: 0 },
   },
   components: {
@@ -63,11 +95,12 @@ export const theme = createTheme({
     MuiCard: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           borderRadius: 24,
           border: `1px solid ${alpha(brand.violet, 0.1)}`,
           transition: 'transform 200ms ease, box-shadow 200ms ease',
-        },
+          ...theme.applyStyles('dark', { border: `1px solid ${alpha(brand.lavender, 0.16)}` }),
+        }),
       },
     },
     MuiPaper: {
@@ -81,11 +114,11 @@ export const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           borderRadius: 14,
-          backgroundColor: brand.white,
+          backgroundColor: theme.vars.palette.background.paper,
           '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: brand.lavender },
-        },
+        }),
       },
     },
     MuiAlert: {

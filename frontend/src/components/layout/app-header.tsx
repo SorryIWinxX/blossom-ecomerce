@@ -6,14 +6,15 @@ import Container from '@mui/material/Container'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Toolbar from '@mui/material/Toolbar'
-import { alpha } from '@mui/material/styles'
+import ColorModeToggle from '@/components/layout/color-mode-toggle'
 import UserMenu from '@/components/layout/user-menu'
 import BotanicalDecoration from '@/components/ui/botanical-decoration'
 import BrandLogo from '@/components/ui/brand-logo'
 
 /**
  * Sticky "glass" app bar: translucent white with a backdrop blur, so content and colour show through while
- * scrolling. It holds the logo, the shop link and the {@link UserMenu}, over a few leaves.
+ * scrolling. It holds the logo, the shop link, the colour mode switch and the {@link UserMenu}, over a
+ * few leaves.
  *
  * @returns the application header.
  *
@@ -26,7 +27,7 @@ export default function AppHeader(): ReactElement {
     <AppBar
       position="sticky"
       sx={(theme) => ({
-        backgroundColor: alpha(theme.palette.background.paper, 0.72),
+        backgroundColor: theme.alpha((theme.vars ?? theme).palette.background.paper, 0.72),
         backdropFilter: 'saturate(180%) blur(12px)',
         borderBottom: `1px solid ${theme.palette.divider}`,
       })}
@@ -41,6 +42,7 @@ export default function AppHeader(): ReactElement {
             <Button component={RouterLink} to="/products" color="primary">
               Shop
             </Button>
+            <ColorModeToggle />
             <UserMenu />
           </Stack>
         </Toolbar>
