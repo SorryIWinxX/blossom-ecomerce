@@ -38,5 +38,14 @@ services:
       start_period: 30s
       retries: 10
 
+  frontend:
+    build: ./frontend
+    container_name: blossom-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+
 volumes:
   postgres-data:
