@@ -42,4 +42,7 @@ public final class Constants {
 
     private Constants() {
     }
+
+    /** Method-security expression of the endpoints only administrators can call. */
+    public static final String ADMIN_ONLY = "hasRole('ADMIN')";
 }
