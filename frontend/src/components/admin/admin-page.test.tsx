@@ -1,0 +1,169 @@
+import { http, HttpResponse } from 'msw'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import AdminPage from '@/components/admin/admin-page'
+import type { CategoryResponse, ProductResponse } from '@/payloads/responses/product'
+import { renderWithProviders } from '@/test/render'
+import { server } from '@/test/server'
+import { API_URL, adminState, categories as seedCategories, page, product } from '@/test/fixtures'
+
+/** In-memory backend of the admin screen, so changes show up in the next fetch as they would for real. */
+let products: ProductResponse[]
+let categories: CategoryResponse[]
+let requests: { method: string; path: string; body: unknown }[]
+
+/** Records a request and returns its JSON body. */
+const record = async (request: Request): Promise<unknown> => {
+  const body: unknown = request.method === 'GET' || request.method === 'DELETE' ? null : await request.json()
+  requests.push({ method: request.method, path: new URL(request.url).pathname, body })
+  return body
+}
+
+beforeEach(() => {
+  products = [product(1, 'Classic Red Roses'), product(2, 'Jade Plant', { category: seedCategories[1] })]
+  categories = [...seedCategories]
+  requests = []
+  server.use(
+    http.get(`${API_URL}/categories`, () => HttpResponse.json(categories)),
+    http.get(`${API_URL}/products`, ({ request }) => {
+      const name = new URL(request.url).searchParams.get('name')?.toLowerCase()
+      return HttpResponse.json(page(products.filter((item) => !name || item.name.toLowerCase().includes(name))))
+    }),
+    http.post(`${API_URL}/products`, async ({ request }) => {
+      const body = (await record(request)) as ProductResponse & { categoryId: number }
+      const created = product(10, body.name, { price: body.price, stock: body.stock })
+      products = [...products, created]
+      return HttpResponse.json(created, { status: 201 })
+    }),
+    http.put(`${API_URL}/products/:id`, async ({ request, params }) => {
+      const body = (await record(request)) as { name: string; price: number }
+      products = products.map((item) => (item.id === Number(params.id) ? { ...item, ...body } : item))
+      return HttpResponse.json(products.find((item) => item.id === Number(params.id)))
+    }),
+    http.delete(`${API_URL}/products/:id`, async ({ request, params }) => {
+      await record(request)
+      products = products.filter((item) => item.id !== Number(params.id))
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.post(`${API_URL}/categories`, async ({ request }) => {
+      const body = (await record(request)) as { name: string }
+      if (categories.some((item) => item.name.toLowerCase() === body.name.toLowerCase())) {
+        return HttpResponse.json({ status: 409, message: 'A category with this name already exists.' }, { status: 409 })
+      }
+      categories = [...categories, { id: 9, name: body.name }]
+      return HttpResponse.json(categories.at(-1), { status: 201 })
+    }),
+    http.delete(`${API_URL}/categories/:id`, async ({ request }) => {
+      await record(request)
+      return HttpResponse.json(
+        { status: 409, message: 'This category has products, so it cannot be deleted.' },
+        { status: 409 },
+      )
+    }),
+  )
+})
+
+describe('AdminPage products', () => {
+  it('lists the products with their category and price', async () => {
+    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+
+    const rows = await screen.findAllByTestId('admin-product-row')
+    expect(rows).toHaveLength(2)
+    expect(within(rows[1]).getByText('Succulents')).toBeInTheDocument()
+    expect(within(rows[0]).getByText('$21.00')).toBeInTheDocument()
+  })
+
+  it('validates and creates a product', async () => {
+    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+    await screen.findAllByTestId('admin-product-row')
+
+    await userEvent.click(screen.getByRole('button', { name: 'New product' }))
+    const dialog = screen.getByRole('dialog', { name: 'New product' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create product' }))
+    expect(await within(dialog).findByText('Name is required')).toBeInTheDocument()
+    expect(within(dialog).getByText('Choose a category')).toBeInTheDocument()
+
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'White Orchid')
+    await userEvent.click(within(dialog).getByLabelText('Category'))
+    await userEvent.click(screen.getByRole('option', { name: 'Succulents' }))
+    await userEvent.type(within(dialog).getByLabelText('Price'), '39.9')
+    await userEvent.type(within(dialog).getByLabelText('Stock'), '12')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create product' }))
+
+    expect(await screen.findByText('White Orchid was added to the shop.')).toBeInTheDocument()
+    expect(requests).toContainEqual({
+      method: 'POST',
+      path: '/api/products',
+      body: { name: 'White Orchid', description: null, price: 39.9, stock: 12, imageUrl: null, categoryId: 3 },
+    })
+    expect(await screen.findByText('White Orchid')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('edits a product starting from its current data', async () => {
+    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Jade Plant' }))
+    const dialog = screen.getByRole('dialog', { name: 'Edit product' })
+    expect(within(dialog).getByLabelText('Price')).toHaveValue('22.00')
+    await userEvent.clear(within(dialog).getByLabelText('Price'))
+    await userEvent.type(within(dialog).getByLabelText('Price'), '25.50')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Jade Plant was updated.')).toBeInTheDocument()
+    expect(requests[0]).toMatchObject({ method: 'PUT', path: '/api/products/2', body: { price: 25.5, categoryId: 3 } })
+    expect(await screen.findByText('$25.50')).toBeInTheDocument()
+  })
+
+  it('asks before deleting a product', async () => {
+    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Classic Red Roses' }))
+    const dialog = screen.getByRole('dialog', { name: 'Delete Classic Red Roses?' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete product' }))
+
+    expect(await screen.findByText('Classic Red Roses was removed from the shop.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getAllByTestId('admin-product-row')).toHaveLength(1))
+  })
+})
+
+describe('AdminPage categories', () => {
+  it('opens the categories tab from the URL and creates a category', async () => {
+    renderWithProviders(<AdminPage />, { path: '/admin?tab=categories', preloadedState: adminState })
+    expect(await screen.findAllByTestId('admin-category-row')).toHaveLength(2)
+
+    await userEvent.click(screen.getByRole('button', { name: 'New category' }))
+    const dialog = screen.getByRole('dialog', { name: 'New category' })
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'bouquets')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create category' }))
+    expect(await within(dialog).findByText('A category with this name already exists.')).toBeInTheDocument()
+
+    await userEvent.clear(within(dialog).getByLabelText('Name'))
+    await userEvent.type(within(dialog).getByLabelText('Name'), '  Orchids ')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create category' }))
+
+    expect(await screen.findByText('Orchids was added.')).toBeInTheDocument()
+    expect(await screen.findAllByTestId('admin-category-row')).toHaveLength(3)
+  })
+
+  it('explains why a category with products cannot be deleted', async () => {
+    renderWithProviders(<AdminPage />, { path: '/admin?tab=categories', preloadedState: adminState })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Bouquets' }))
+    const dialog = screen.getByRole('dialog', { name: 'Delete Bouquets?' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete category' }))
+
+    expect(await within(dialog).findByText('This category has products, so it cannot be deleted.')).toBeInTheDocument()
+    expect(requests).toContainEqual({ method: 'DELETE', path: '/api/categories/1', body: null })
+  })
+
+  it('switches tabs and writes the tab to the URL', async () => {
+    const { router } = renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Categories' }))
+
+    expect(router.state.location.search).toBe('?tab=categories')
+    expect(await screen.findByRole('button', { name: 'New category' })).toBeInTheDocument()
+  })
+})

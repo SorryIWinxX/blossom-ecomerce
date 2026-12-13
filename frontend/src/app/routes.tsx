@@ -43,6 +43,16 @@ export const routes: RouteObject[] = [
             path: 'account',
             lazy: async () => ({ Component: (await import('@/components/account/account-page')).default }),
           },
+          {
+            // Only administrators get past this guard; the API checks the role as well.
+            lazy: async () => ({ Component: (await import('@/components/admin/admin-route')).default }),
+            children: [
+              {
+                path: 'admin',
+                lazy: async () => ({ Component: (await import('@/components/admin/admin-page')).default }),
+              },
+            ],
+          },
         ],
       },
       {
