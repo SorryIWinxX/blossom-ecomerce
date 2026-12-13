@@ -26,6 +26,12 @@ public final class Constants {
     /** Login endpoint. */
     public static final String AUTH_LOGIN_PATH = AUTH_PATH + "/login";
 
+    /** Base path of the product catalog. */
+    public static final String PRODUCTS_PATH = API_BASE_PATH + "/products";
+
+    /** Categories of the catalog. */
+    public static final String CATEGORIES_PATH = API_BASE_PATH + "/categories";
+
     // Health
 
     /** Status reported when the application and its database are reachable. */

@@ -1,17 +1,43 @@
 package net.blossom.ecommerce.repositories.product;
 
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import net.blossom.ecommerce.models.product.Product;
 
 /**
- * Persistence of products. {@link JpaSpecificationExecutor} enables the dynamic catalog search, where every filter
- * (name, category, price range) is optional.
+ * Persistence of products. Dynamic catalog searches combine {@link ProductSpecifications} through
+ * {@link JpaSpecificationExecutor}.
  *
  * @author Daniel La Rotta
  * @version 2026-12-12
  * @since 1.0.0
  */
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
+
+    /**
+     * Searches products, loading their category in the same query to avoid one extra query per row (N+1).
+     *
+     * @param specification search criteria.
+     * @param pageable page and sort.
+     * @return the requested page.
+     */
+    @Override
+    @EntityGraph(attributePaths = "category")
+    Page<Product> findAll(Specification<Product> specification, Pageable pageable);
+
+    /**
+     * Finds a product visible in the catalog, with its category.
+     *
+     * @param id product identifier.
+     * @return the product, if it exists and is active.
+     */
+    @EntityGraph(attributePaths = "category")
+    Optional<Product> findByIdAndActiveTrue(Long id);
 }

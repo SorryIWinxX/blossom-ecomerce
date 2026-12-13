@@ -29,8 +29,8 @@ import net.blossom.ecommerce.utils.Constants;
  *
  * <p>
  * Requests authenticate with a Bearer JWT read by {@link JwtAuthenticationFilter}. Public routes are listed in
- * {@link #PUBLIC_PATHS} and {@link #PUBLIC_POST_PATHS}; everything else needs a token, and role checks are declared
- * on the controllers with {@code @PreAuthorize}. Rejections are answered by {@link SecurityErrorHandler}.
+ * {@link #PUBLIC_PATHS}, {@link #PUBLIC_GET_PATHS} and {@link #PUBLIC_POST_PATHS}; everything else needs a token,
+ * and role checks are declared on the controllers with {@code @PreAuthorize}. Rejections are answered by {@link SecurityErrorHandler}.
  * </p>
  *
  * @author Daniel La Rotta
@@ -50,6 +50,13 @@ public class SecurityConfiguration {
         "/swagger-ui/**",
         "/swagger-ui.html",
         "/error"
+    };
+
+    /** Read-only routes reachable without authentication: the public catalog. */
+    static final String[] PUBLIC_GET_PATHS = {
+        Constants.PRODUCTS_PATH,
+        Constants.PRODUCTS_PATH + "/**",
+        Constants.CATEGORIES_PATH
     };
 
     /** Write routes reachable without authentication: the ones that issue tokens. */
@@ -84,6 +91,7 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_GET_PATHS).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
