@@ -12,11 +12,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.web.server.ResponseStatusException;
 
+import net.blossom.ecommerce.payloads.product.request.CategoryRequest;
 import net.blossom.ecommerce.payloads.product.request.ProductRequest;
 import net.blossom.ecommerce.payloads.product.request.ProductSearchRequest;
 
 /**
- * Unit tests of {@link ProductValidator} and {@link ProductSearchValidator} with the real message catalog.
+ * Unit tests of {@link ProductValidator}, {@link ProductSearchValidator} and {@link CategoryValidator} with the real message catalog.
  *
  * @author Daniel La Rotta
  * @version 2026-12-12
@@ -33,6 +34,7 @@ class ProductValidatorsTest {
 
     private final ProductValidator productValidator = new ProductValidator(MESSAGES);
     private final ProductSearchValidator searchValidator = new ProductSearchValidator(MESSAGES);
+    private final CategoryValidator categoryValidator = new CategoryValidator(MESSAGES);
 
     private static ProductRequest product(final String name, final String price, final Integer stock,
             final String imageUrl) {
@@ -139,5 +141,18 @@ class ProductValidatorsTest {
         assertThatThrownBy(call)
                 .isInstanceOf(ResponseStatusException.class)
                 .hasFieldOrPropertyWithValue("reason", message);
+    }
+
+    @Test
+    void categoryNamesAreRequiredAndFitTheColumn() {
+        assertThatCode(() -> categoryValidator.validateOrThrow(new CategoryRequest(" Orchids "))).doesNotThrowAnyException();
+        assertThatCode(() -> categoryValidator.validateOrThrow(new CategoryRequest("x".repeat(80))))
+                .doesNotThrowAnyException();
+
+        for (final String invalid : new String[] {null, "  ", "x".repeat(81)}) {
+            assertThatThrownBy(() -> categoryValidator.validateOrThrow(new CategoryRequest(invalid)))
+                    .isInstanceOf(ResponseStatusException.class)
+                    .hasMessageContaining("Category name is required and can have at most 80 characters.");
+        }
     }
 }

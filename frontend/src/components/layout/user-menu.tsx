@@ -11,6 +11,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
+import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { api } from '@/services/api'
 import { selectCurrentUser, signedOut } from '@/store/auth-slice'
@@ -107,6 +108,14 @@ export default function UserMenu(): ReactElement {
           </ListItemIcon>
           My account
         </MenuItem>
+        {user.role === 'ADMIN' && (
+          <MenuItem component={RouterLink} to="/admin" onClick={close}>
+            <ListItemIcon>
+              <StorefrontRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            Store admin
+          </MenuItem>
+        )}
         <MenuItem onClick={signOut}>
           <ListItemIcon>
             <LogoutRoundedIcon fontSize="small" />

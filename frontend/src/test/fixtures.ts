@@ -16,6 +16,16 @@ export const customerSession: AuthResponse = {
 /** Store state of a signed-in customer. */
 export const signedInState: Partial<RootState> = { auth: { session: customerSession, expired: false } }
 
+/** Session of the demo administrator, valid for one hour. */
+export const adminSession: AuthResponse = {
+  token: 'admin-token',
+  expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+  user: { id: 1, email: 'admin@blossom.net', fullName: 'Ada Admin', role: 'ADMIN' },
+}
+
+/** Store state of a signed-in administrator. */
+export const adminState: Partial<RootState> = { auth: { session: adminSession, expired: false } }
+
 /** Categories of the seed data. */
 export const categories = [
   { id: 1, name: 'Bouquets' },

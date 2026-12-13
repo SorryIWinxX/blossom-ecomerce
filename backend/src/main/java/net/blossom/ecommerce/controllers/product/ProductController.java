@@ -41,9 +41,6 @@ import net.blossom.ecommerce.utils.Constants;
 @RequiredArgsConstructor
 public class ProductController {
 
-    /** Role check of the management endpoints. */
-    private static final String ADMIN_ONLY = "hasRole('ADMIN')";
-
     /** Product use cases. */
     private final ProductService productService;
 
@@ -105,7 +102,7 @@ public class ProductController {
      */
     @Operation(summary = "Create a product (admin)",
             description = "400 if the data is invalid or the category does not exist, 403 for non-admins.")
-    @PreAuthorize(ADMIN_ONLY)
+    @PreAuthorize(Constants.ADMIN_ONLY)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProductResponse> create(@RequestBody final ProductRequest request) {
         final ProductResponse created = productService.create(request);
@@ -121,7 +118,7 @@ public class ProductController {
      */
     @Operation(summary = "Update a product (admin)",
             description = "404 if the product does not exist, 400 if the data is invalid, 403 for non-admins.")
-    @PreAuthorize(ADMIN_ONLY)
+    @PreAuthorize(Constants.ADMIN_ONLY)
     @PutMapping(path = "/{product-id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProductResponse> update(@PathVariable("product-id") final Long productId,
             @RequestBody final ProductRequest request) {
@@ -136,7 +133,7 @@ public class ProductController {
      */
     @Operation(summary = "Delete a product (admin)",
             description = "Hides the product from the catalog; past orders keep it. 404 if it does not exist.")
-    @PreAuthorize(ADMIN_ONLY)
+    @PreAuthorize(Constants.ADMIN_ONLY)
     @DeleteMapping("/{product-id}")
     public ResponseEntity<Void> delete(@PathVariable("product-id") final Long productId) {
         productService.delete(productId);

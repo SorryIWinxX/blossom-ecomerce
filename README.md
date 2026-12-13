@@ -24,6 +24,9 @@ docker compose up -d --build
 | Customer | `customer@blossom.net` | `Customer123!` |
 | Administrator | `admin@blossom.net` | `Admin123!` |
 
+Signed in as the administrator, **Store admin** in the account menu (or http://localhost/admin) manages products and
+categories.
+
 ## API
 
 Protected endpoints expect `Authorization: Bearer <token>`; errors always answer `{status, message}`.
@@ -35,6 +38,9 @@ Protected endpoints expect `Authorization: Bearer <token>`; errors always answer
 | POST | `/api/auth/login` | public | Sign in (`{token, expiresAt, user}`, 401 on wrong credentials) |
 | GET | `/api/auth/me` | signed in | Profile of the token's user |
 | GET | `/api/categories` | public | Categories, by name |
+| POST | `/api/categories` | admin | Create a category (201; 409 if the name exists, ignoring case) |
+| PUT | `/api/categories/{category-id}` | admin | Rename a category (409 if another one has the name) |
+| DELETE | `/api/categories/{category-id}` | admin | Delete a category without products (204; 409 if any product uses it) |
 | GET | `/api/products` | public | Search active products: `name`, `category-id`, `min-price`, `max-price`, `page` (0-based), `size` (1–48, default 12), `sort` (`name,asc`, `name,desc`, `price,asc`, `price,desc`, `createdAt,desc`) |
 | GET | `/api/products/{product-id}` | public | Product detail (404 if missing or removed) |
 | POST | `/api/products` | admin | Create a product (201 with `Location`) |

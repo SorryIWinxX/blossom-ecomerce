@@ -40,4 +40,13 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
      */
     @EntityGraph(attributePaths = "category")
     Optional<Product> findByIdAndActiveTrue(Long id);
+
+    /**
+     * Tells whether any product, active or removed, belongs to a category. Removed products still reference their
+     * category from past orders, so such a category cannot be deleted.
+     *
+     * @param categoryId category identifier.
+     * @return {@code true} if the category has products.
+     */
+    boolean existsByCategoryId(Long categoryId);
 }
