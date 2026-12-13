@@ -34,6 +34,12 @@ Protected endpoints expect `Authorization: Bearer <token>`; errors always answer
 | POST | `/api/auth/register` | public | Create a customer account (201 with a session, 409 if the email exists) |
 | POST | `/api/auth/login` | public | Sign in (`{token, expiresAt, user}`, 401 on wrong credentials) |
 | GET | `/api/auth/me` | signed in | Profile of the token's user |
+| GET | `/api/categories` | public | Categories, by name |
+| GET | `/api/products` | public | Search active products: `name`, `category-id`, `min-price`, `max-price`, `page` (0-based), `size` (1–48, default 12), `sort` (`name,asc`, `name,desc`, `price,asc`, `price,desc`, `createdAt,desc`) |
+| GET | `/api/products/{product-id}` | public | Product detail (404 if missing or removed) |
+| POST | `/api/products` | admin | Create a product (201 with `Location`) |
+| PUT | `/api/products/{product-id}` | admin | Update a product |
+| DELETE | `/api/products/{product-id}` | admin | Remove a product from the catalog (logical delete, 204) |
 
 The JWT secret and lifetime come from `JWT_SECRET` (at least 32 characters) and `JWT_EXPIRATION_MINUTES`.
 
