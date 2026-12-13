@@ -30,8 +30,7 @@ import net.blossom.ecommerce.utils.Constants;
  * <p>
  * Requests authenticate with a Bearer JWT read by {@link JwtAuthenticationFilter}. Public routes are listed in
  * {@link #PUBLIC_PATHS}, {@link #PUBLIC_GET_PATHS} and {@link #PUBLIC_POST_PATHS}; everything else needs a token,
- * and role checks are declared
- * on the controllers with {@code @PreAuthorize}. Rejections are answered by {@link SecurityErrorHandler}.
+ * and role checks are declared on the controllers with {@code @PreAuthorize}. Rejections are answered by {@link SecurityErrorHandler}.
  * </p>
  *
  * @author Daniel La Rotta
