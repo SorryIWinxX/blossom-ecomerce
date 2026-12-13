@@ -208,6 +208,70 @@ class ProductControllerIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void managingCategoriesRequiresAnAdministrator() throws Exception {
+        final String body = objectMapper.writeValueAsString(Map.of("name", "Orchids"));
+
+        mockMvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header(HttpHeaders.AUTHORIZATION, bearer("customer@blossom.net", "Customer123!")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void administratorCreatesRenamesAndDeletesACategory() throws Exception {
+        final String admin = bearer("admin@blossom.net", "Admin123!");
+
+        final String created = mockMvc.perform(post("/api/categories").header(HttpHeaders.AUTHORIZATION, admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(categoryJson(" Orchids ")))
+                .andExpect(status().isCreated())
+                .andExpect(header().string(HttpHeaders.LOCATION, containsString("/api/categories/")))
+                .andExpect(jsonPath("$.name").value("Orchids"))
+                .andReturn().getResponse().getContentAsString();
+        final long id = objectMapper.readTree(created).get("id").asLong();
+
+        mockMvc.perform(get("/api/categories")).andExpect(jsonPath("$", hasSize(6)));
+
+        mockMvc.perform(put("/api/categories/{id}", id).header(HttpHeaders.AUTHORIZATION, admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(categoryJson("Rare Orchids")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Rare Orchids"));
+
+        mockMvc.perform(delete("/api/categories/{id}", id).header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/categories/{id}", id).header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Transactional
+    void categoryConflictsAndValidationErrors() throws Exception {
+        final String admin = bearer("admin@blossom.net", "Admin123!");
+
+        mockMvc.perform(post("/api/categories").header(HttpHeaders.AUTHORIZATION, admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(categoryJson("bouquets")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("A category with this name already exists."));
+
+        mockMvc.perform(put("/api/categories/{id}", categoryId("Gifts")).header(HttpHeaders.AUTHORIZATION, admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(categoryJson("Succulents")))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(post("/api/categories").header(HttpHeaders.AUTHORIZATION, admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(categoryJson(" ")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(delete("/api/categories/{id}", categoryId("Gifts")).header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("This category has products, so it cannot be deleted."));
+    }
+
+    private String categoryJson(final String name) throws Exception {
+        return objectMapper.writeValueAsString(Map.of("name", name));
+    }
+
     private String productJson(final String name, final String price, final long categoryId) throws Exception {
         return objectMapper.writeValueAsString(Map.of("name", name, "description", "Lovely.", "price", price,
                 "stock", 5, "categoryId", categoryId));
