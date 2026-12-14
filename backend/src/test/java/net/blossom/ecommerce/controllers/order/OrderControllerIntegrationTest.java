@@ -111,6 +111,80 @@ class OrderControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Each product can appear only once in an order."));
     }
 
+    @Test
+    @Transactional
+    void customersReadTheirOrdersNewestFirst() throws Exception {
+        final String customer = bearer("customer@blossom.net", "Customer123!");
+        final long first = place(customer, Map.of(productId("Snake Plant"), 1));
+        final long second = place(customer, Map.of(productId("Classic Red Roses"), 2));
+
+        mockMvc.perform(get("/api/orders/me").header(HttpHeaders.AUTHORIZATION, customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(second))
+                .andExpect(jsonPath("$.content[0].total").value(119.80))
+                .andExpect(jsonPath("$.content[0].items[0].productName").value("Classic Red Roses"))
+                .andExpect(jsonPath("$.content[0].items[0].category.name").value("Bouquets"))
+                .andExpect(jsonPath("$.content[0].items[0].quantity").value(2))
+                .andExpect(jsonPath("$.content[1].id").value(first));
+
+        mockMvc.perform(get("/api/orders/me").param("size", "1").param("page", "1")
+                        .header(HttpHeaders.AUTHORIZATION, customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].id").value(first));
+
+        mockMvc.perform(get("/api/orders/{id}", second).header(HttpHeaders.AUTHORIZATION, customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].subtotal").value(119.80));
+    }
+
+    @Test
+    void theHistoryIsForCustomersAndValidatesThePaging() throws Exception {
+        mockMvc.perform(get("/api/orders/me")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/orders/me")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("admin@blossom.net", "Admin123!")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/orders/me").param("size", "21")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("customer@blossom.net", "Customer123!")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Page size must be between 1 and 20."));
+    }
+
+    @Test
+    @Transactional
+    void onlyTheOwnerOrAnAdministratorOpensAnOrder() throws Exception {
+        final long order = place(bearer("customer@blossom.net", "Customer123!"), Map.of(productId("Snake Plant"), 1));
+        mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("fullName", "Other Customer",
+                                "email", "other.customer@example.com", "password", "Secret123!"))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/orders/{id}", order)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/orders/{id}", order)
+                        .header(HttpHeaders.AUTHORIZATION, bearer("other.customer@example.com", "Secret123!")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("This order belongs to another customer."));
+        mockMvc.perform(get("/api/orders/{id}", order)
+                        .header(HttpHeaders.AUTHORIZATION, bearer("admin@blossom.net", "Admin123!")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(order));
+        mockMvc.perform(get("/api/orders/{id}", 999_999)
+                        .header(HttpHeaders.AUTHORIZATION, bearer("admin@blossom.net", "Admin123!")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("The order does not exist."));
+    }
+
+    private long place(final String bearer, final Map<Long, Integer> quantities) throws Exception {
+        final String body = mockMvc.perform(post("/api/orders").header(HttpHeaders.AUTHORIZATION, bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(orderJson(quantities)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(body).get("id").asLong();
+    }
+
     private String orderJson(final Map<Long, Integer> quantities) throws Exception {
         final List<Map<String, Object>> items = quantities.entrySet().stream()
                 .map(entry -> Map.<String, Object>of("productId", entry.getKey(), "quantity", entry.getValue()))
