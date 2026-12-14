@@ -22,6 +22,7 @@ node_modules/
 frontend/dist/
 frontend/coverage/
 frontend/test-results/
+frontend/demo-results/
 frontend/playwright-report/
 frontend/blob-report/
 frontend/playwright/.cache/
