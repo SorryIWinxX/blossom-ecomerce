@@ -198,12 +198,20 @@ describe('Store admin categories', () => {
   })
 
   it('shows the sidebar instead of the shop app bar', async () => {
+    useDesktopScreen()
     renderAdmin('/admin/products')
 
     expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Blossom home' })).not.toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Store admin' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Store admin/Products')
+  })
+
+  it('keeps only the open section in the breadcrumb on phones, without a stray separator', async () => {
+    renderAdmin('/admin/products')
+
+    expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(/^Products$/)
   })
 
   it('moves between sections from the sidebar', async () => {
@@ -255,7 +263,7 @@ describe('Store admin categories', () => {
   it('shows the administrator at the bottom and signs out from there', async () => {
     const { store, router } = renderAdmin('/admin/products')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Account menu/ }))
     expect(screen.getByRole('menu')).toHaveTextContent('Ada Admin')
     expect(screen.getByRole('menuitem', { name: 'My account' })).toHaveAttribute('href', '/account')
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))

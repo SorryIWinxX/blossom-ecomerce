@@ -5,6 +5,7 @@ import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Divider from '@mui/material/Divider'
 import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
@@ -24,6 +25,7 @@ import { ADMIN_SECTIONS } from '@/components/admin/admin-sections'
 import { useSignOut } from '@/components/auth/sign-out'
 import BrandLogo from '@/components/ui/brand-logo'
 import { selectCurrentUser } from '@/store/auth-slice'
+import VisuallyHidden from '@/components/ui/visually-hidden'
 import { initials } from '@/utils/initials'
 
 /**
@@ -89,8 +91,10 @@ interface SidebarItemProps {
  */
 function SidebarItem({ to, label, icon, collapsed, selected = false, onNavigate }: SidebarItemProps): ReactElement {
   return (
-    <Tooltip title={collapsed ? label : ''} placement="right">
-      <ListItemButton
+    // Each entry is a list item, so the list announces how many entries it holds.
+    <ListItem disablePadding sx={{ display: 'block' }}>
+      <Tooltip title={collapsed ? label : ''} placement="right">
+        <ListItemButton
         component={NavLink}
         to={to}
         selected={selected}
@@ -106,8 +110,9 @@ function SidebarItem({ to, label, icon, collapsed, selected = false, onNavigate 
           sx={fade(collapsed)}
           slotProps={{ primary: { sx: { fontSize: '0.92rem', fontWeight: selected ? 600 : 500 } } }}
         />
-      </ListItemButton>
-    </Tooltip>
+        </ListItemButton>
+      </Tooltip>
+    </ListItem>
   )
 }
 
@@ -222,7 +227,6 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
       {user && (
         <>
           <ButtonBase
-            aria-label="Account menu"
             aria-haspopup="menu"
             aria-expanded={Boolean(anchor)}
             onClick={(event) => setAnchor(event.currentTarget)}
@@ -236,6 +240,8 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
               '&:hover': { bgcolor: 'action.hover' },
             }}
           >
+            {/* Named by its content, "Account menu" and what is shown, so speech users can say either. */}
+            <VisuallyHidden>Account menu</VisuallyHidden>
             <Avatar
               variant="rounded"
               sx={{

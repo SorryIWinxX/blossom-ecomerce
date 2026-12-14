@@ -16,13 +16,14 @@ interface SearchFieldProps {
 
 /**
  * Search box that waits for the user to stop typing before searching, so the API is not called on every key.
- * It also follows outside changes of the search, such as "Clear filters".
+ * Enter, or leaving the field, searches at once: tapping "Show results" in the phone drawer right after typing
+ * must not lose the search. It also follows outside changes of the search, such as "Clear filters".
  *
  * @param props current search and its setter.
  * @returns the search field.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-14
  * @since 1.0.0
  */
 export default function SearchField({ value, onSearch }: SearchFieldProps): ReactElement {
@@ -41,12 +42,21 @@ export default function SearchField({ value, onSearch }: SearchFieldProps): Reac
     return () => clearTimeout(timer)
   }, [draft, value, onSearch])
 
+  /** Applies the typed search now, if it differs from the current one. */
+  const flush = (): void => {
+    if (draft.trim() !== value) onSearch(draft)
+  }
+
   return (
     <TextField
       label="Search"
       placeholder="Roses, tulips, cactus…"
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
+      onBlur={flush}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') flush()
+      }}
       slotProps={{
         input: {
           startAdornment: (
