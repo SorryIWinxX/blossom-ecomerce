@@ -28,6 +28,10 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('@/components/product-detail/product-detail-page')).default }),
       },
       {
+        path: 'cart',
+        lazy: async () => ({ Component: (await import('@/components/cart/cart-page')).default }),
+      },
+      {
         path: 'login',
         lazy: async () => ({ Component: (await import('@/components/auth/login-page')).default }),
       },

@@ -6,6 +6,7 @@ import Container from '@mui/material/Container'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Toolbar from '@mui/material/Toolbar'
+import CartButton from '@/components/cart/cart-button'
 import ColorModeToggle from '@/components/layout/color-mode-toggle'
 import UserMenu from '@/components/layout/user-menu'
 import BotanicalDecoration from '@/components/ui/botanical-decoration'
@@ -43,6 +44,7 @@ export default function AppHeader(): ReactElement {
               Shop
             </Button>
             <ColorModeToggle />
+            <CartButton />
             <UserMenu />
           </Stack>
         </Toolbar>

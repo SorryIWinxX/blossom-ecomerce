@@ -12,6 +12,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import fernCurl from '@/assets/illustrations/fern-curl.svg'
+import AddToCart from '@/components/cart/add-to-cart'
 import ProductArt from '@/components/catalog/product-art'
 import StockChip from '@/components/catalog/stock-chip'
 import ErrorState from '@/components/ui/error-state'
@@ -48,7 +49,7 @@ function ProductNotAvailable(): ReactElement {
 }
 
 /**
- * Product detail: large picture, category, price, availability and description.
+ * Product detail: large picture, category, price, availability, add to cart and description.
  *
  * @returns the product detail page.
  *
@@ -114,6 +115,7 @@ export default function ProductDetailPage(): ReactElement {
               {product.stock} {product.stock === 1 ? 'unit' : 'units'} available
             </Typography>
           )}
+          <AddToCart key={product.id} product={product} />
           <Divider />
           <Typography sx={{ fontSize: '1.1rem', lineHeight: 1.7 }}>
             {product.description ?? 'A Blossom favourite, prepared by our florists the day it ships.'}
