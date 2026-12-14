@@ -1,11 +1,13 @@
 package net.blossom.ecommerce.validator.order;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -75,5 +77,13 @@ class OrderValidatorTest {
     void productsCannotRepeat() {
         assertRejected(order(new OrderItemRequest(1L, 1), new OrderItemRequest(1L, 2)),
                 "Each product can appear only once in an order.");
+    }
+
+    @Test
+    void stockMessagesUseSingularAndPlural() {
+        assertThat(MESSAGES.getMessage("order.insufficient-stock", new Object[] {"Snake Plant", 1, "1"}, Locale.ENGLISH))
+                .isEqualTo("Only 1 unit of Snake Plant is left.");
+        assertThat(MESSAGES.getMessage("order.insufficient-stock", new Object[] {"Snake Plant", 1200, "1200"}, Locale.ENGLISH))
+                .isEqualTo("Only 1200 units of Snake Plant are left.");
     }
 }

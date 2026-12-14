@@ -115,7 +115,9 @@ public class OrderService {
             throw conflict("order.out-of-stock", product.getName());
         }
         if (product.getStock() < quantity) {
-            throw conflict("order.insufficient-stock", product.getName(), product.getStock());
+            // The count goes twice: as a number to pick singular or plural, and as text so it is printed without grouping.
+            throw conflict("order.insufficient-stock", product.getName(), product.getStock(),
+                    String.valueOf(product.getStock()));
         }
     }
 
