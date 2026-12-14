@@ -1,3 +1,5 @@
+import type { CategoryResponse } from '@/payloads/responses/product'
+
 /** Lifecycle status of an order. */
 export type OrderStatus = 'PENDING' | 'PAID' | 'SHIPPED' | 'CANCELLED'
 
@@ -13,6 +15,10 @@ export interface OrderItemResponse {
   readonly productId: number
   /** Product name. */
   readonly productName: string
+  /** Photo of the product, if it has one. */
+  readonly imageUrl: string | null
+  /** Category of the product, whose illustration stands in for a missing photo. */
+  readonly category: CategoryResponse
   /** Ordered units. */
   readonly quantity: number
   /** Price charged per unit. */
@@ -22,7 +28,7 @@ export interface OrderItemResponse {
 }
 
 /**
- * Placed order, returned by `POST /api/orders`.
+ * Placed order, returned by `POST /api/orders`, `GET /api/orders/me` and `GET /api/orders/{order-id}`.
  *
  * @author Daniel La Rotta
  * @version 2026-12-13
