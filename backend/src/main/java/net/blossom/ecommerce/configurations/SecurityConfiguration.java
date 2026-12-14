@@ -22,7 +22,6 @@ import java.util.List;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import net.blossom.ecommerce.services.auth.JwtService;
-import net.blossom.ecommerce.utils.Constants;
 
 /**
  * HTTP security of the API: stateless, CSRF-free (no cookies are used) and CORS-enabled for the frontend.
@@ -54,15 +53,15 @@ public class SecurityConfiguration {
 
     /** Read-only routes reachable without authentication: the public catalog. */
     static final String[] PUBLIC_GET_PATHS = {
-        Constants.PRODUCTS_PATH,
-        Constants.PRODUCTS_PATH + "/**",
-        Constants.CATEGORIES_PATH
+        "/api/products",
+        "/api/products/**",
+        "/api/categories"
     };
 
     /** Write routes reachable without authentication: the ones that issue tokens. */
     static final String[] PUBLIC_POST_PATHS = {
-        Constants.AUTH_REGISTER_PATH,
-        Constants.AUTH_LOGIN_PATH
+        "/api/auth/register",
+        "/api/auth/login"
     };
 
     /** HTTP methods the frontend may use. */

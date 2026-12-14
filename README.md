@@ -15,10 +15,6 @@ TypeScript single-page app built with Material UI, and PostgreSQL 16, all packag
 - [Architecture](#architecture)
 - [Data model](#data-model)
 - [Tests](#tests)
-- [Design decisions](#design-decisions)
-- [Challenges encountered](#challenges-encountered)
-- [Project structure and documents](#project-structure-and-documents)
-- [Credits](#credits)
 
 ## Features
 
@@ -212,8 +208,6 @@ erDiagram
 - The SQL scripts in `database/init/` own the schema: constraints, indexes and the seed. Hibernate only validates its
   mapping against them.
 
-The full diagram with every column is in [`database/ER.md`](database/ER.md).
-
 ## Tests
 
 ```bash
@@ -243,91 +237,3 @@ Notable specs:
 - `e2e/accessibility.spec.ts` audits every screen with axe-core against WCAG 2.1 AA, in light and dark mode, and
   checks the skip link and the focus ring.
 - The specs that buy create their own products and customers, so they never change the seed data.
-
-## Design decisions
-
-**Data and API**
-- **The SQL scripts own the schema** (`ddl-auto: validate`). The database keeps its constraints (`CHECK price > 0`,
-  `stock >= 0`, unique names), and Hibernate fails at start-up if the mapping drifts.
-- **Products are deleted logically** (`active = false`), so past orders keep their lines. A category cannot be deleted
-  while products use it (409).
-- **Orders are consistent under concurrency.** Placing an order locks the products with `PESSIMISTIC_WRITE`, in id
-  order to avoid deadlocks. It checks every line before taking any stock, then saves the order with the current prices
-  in one transaction. Two customers buying the last unit cannot both succeed.
-- **Prices are never sent by the client.** The cart shows the price seen when adding, but the server charges the
-  current price.
-- **Search with Specifications.** Each filter is a small, named predicate, combined only when the client sends it.
-  The sort fields come from a whitelist, and the page size is capped.
-- **The order history pages in the database.** It first pages the orders, then loads their items with an entity
-  graph, because fetching a collection while paging would make Hibernate page in memory.
-- **403 rather than 404 for another customer's order**, as the plan defined. An administrator can open any order.
-- **Records as the API contract.** Responses are Java records built with `XxxResponse.of(entity)`, and paging uses
-  its own `PageResponse`, so the JSON never depends on Spring's internal `Page`. Entities never leave the services,
-  and `open-in-view` is off.
-
-**Security**
-- **Stateless JWT** (jjwt, HMAC-SHA256). The token carries the user id and role, so the filter authenticates without
-  a database query. Roles are enforced with `@PreAuthorize`.
-- **Uniform errors.** 400, 401, 403, 404, 409 and 500 all answer `{status, message}`, with human messages from
-  `messages.properties`, which the frontend shows as they are.
-
-**Frontend**
-- **RTK Query for server data, Redux slices for client state.** Cache tags keep screens fresh: placing an order
-  refreshes the products and the history. The session is kept in `sessionStorage` and the cart in `localStorage`.
-- **The URL is the state of the catalog** (search, category, price, sort and page), so the back button, reloads and
-  shared links all work.
-- **Forms** use react-hook-form with zod schemas that mirror the backend limits. The server's message still wins when
-  it rejects something.
-- **The design system comes from the brand guide.** A Material UI theme with CSS variables gives light and dark
-  modes, the Outfit font, large rounded shapes and the brand gradient. The store admin has its own layout instead of
-  the shop's app bar.
-
-**Process**
-- **Vertical slices.** Each phase delivered a feature end to end (SQL, API, UI and E2E) on its own branch, merged to
-  `main` when every suite was green. See [`docs/PLAN.md`](docs/PLAN.md).
-
-## Challenges encountered
-
-- **Stock must not move when an order fails.** The first version decremented each product while checking it. On a
-  409, the transaction rolled back the database, but the entities in memory were already changed. Now every line is
-  checked first, and only then is the stock taken.
-- **Grammar in error messages.** "Only 1 units of … are left" needed a `MessageFormat` choice pattern. Nesting a
-  number format inside the choice broke the pattern, so the count is passed twice: as a number to choose singular or
-  plural, and as text to print.
-- **Paging a collection.** Combining `@EntityGraph` on the items with pagination makes Hibernate load everything and
-  page in memory. The fix was the two-query history described above.
-- **E2E tests that change data.** Specs that buy or edit products would change the counts and stock other specs
-  assert. Buying specs now create their own products and customers through the API and clean up afterwards, and they
-  run in a separate Playwright project after the read-only ones.
-- **A search lost on phones.** The mobile E2E project found that typing in the filter drawer and tapping
-  "Show results" before the debounce fired lost the search. The field now searches at once on Enter or when it loses
-  the focus.
-- **Accessibility details.** The axe audit found three problems, now fixed:
-  - avatar buttons whose visible initials were not part of their accessible name (WCAG 2.5.3, label in name);
-  - an orange warning chip below 4.5:1 contrast in light mode;
-  - sidebar links without list items.
-  A keyboard pass also added a skip link and a focus ring that is visible on every surface.
-- **Small screens and smooth motion.** The app bar did not fit on 320 px phones. The admin sidebar's collapse
-  animation jumped, so its icons now sit in a fixed column and its labels fade instead of popping. In dark mode, the
-  floating labels of the inputs were split across two shades, so the fields became see-through.
-
-## Project structure and documents
-
-| Path | Content |
-|---|---|
-| `backend/` | Spring Boot API, with unit and integration tests |
-| `frontend/` | React SPA, Vitest tests, Playwright E2E specs (`e2e/`) and the demo recorder (`demo/`) |
-| `database/` | Schema and seed scripts (`init/`), ER diagram |
-| `docs/PLAN.md` | Phased plan of the project |
-| `docs/THEORY.md` | Answers to the theoretical questions |
-| `docs/brand/` | Brand guide and logos |
-| `docs/screenshots/`, `docs/demo/` | Screenshots and demo video |
-| `docker-compose.yml`, `.env.example` | The whole stack |
-
-## Credits
-
-The hero and navbar illustrations come from the Figma Community files
-[Flowers and Leaves Illustrations](https://www.figma.com/community/file/BgSS59KOBYJnkQeCJ9OhL5) and
-[Five kinds of picture leaf material](https://www.figma.com/community/file/0rVyGkcRwAdLP8120jiiS2). Only one instance
-of each illustration is kept in `frontend/src/assets/illustrations/`, and the fern and the vine were recoloured to
-the brand palette.

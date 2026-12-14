@@ -35,7 +35,7 @@ import net.blossom.ecommerce.utils.Constants;
  */
 @Tag(name = "Orders", description = "Placing and reading orders")
 @RestController
-@RequestMapping(path = Constants.ORDERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/orders", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class OrderController {
 
@@ -58,7 +58,7 @@ public class OrderController {
             @Parameter(hidden = true) @AuthenticationPrincipal final AuthenticatedUser principal,
             @RequestBody final OrderRequest request) {
         final OrderResponse created = orderService.create(principal, request);
-        return ResponseEntity.created(URI.create(Constants.ORDERS_PATH + "/" + created.id())).body(created);
+        return ResponseEntity.created(URI.create("/api/orders/" + created.id())).body(created);
     }
 
     /**

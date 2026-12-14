@@ -24,7 +24,7 @@ import net.blossom.ecommerce.utils.Constants;
  */
 @Tag(name = "Health", description = "Availability of the API and its database")
 @RestController
-@RequestMapping(path = Constants.HEALTH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/health", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class HealthController {
 
