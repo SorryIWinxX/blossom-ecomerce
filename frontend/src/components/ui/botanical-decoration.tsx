@@ -58,28 +58,28 @@ interface Placement {
 /** Compositions, one per place they decorate. */
 const placements = {
   hero: [
-    { src: hangingVine, width: 104, top: -90, right: '33%', desktopOnly: true, motion: 'sway', duration: 7, origin: 'top center' },
+    // The products fill the right half on wide screens, so the flower only peeks from the corner behind them.
     {
       src: magentaFlower,
-      width: { xs: 170, md: 340 },
-      top: { xs: -40, md: '14%' },
-      right: { xs: -50, md: '7%' },
+      width: { xs: 170, md: 220 },
+      top: { xs: -40, md: -100 },
+      right: { xs: -50, md: -90 },
       rotate: -14,
-      opacity: { xs: 0.45, md: 1 },
+      opacity: { xs: 0.45, md: 0.9 },
     },
-    { src: leafLong, width: 130, top: '5%', right: '2%', rotate: -32, desktopOnly: true, motion: 'float', duration: 7 },
     {
       src: fernCurl,
       width: { xs: 150, md: 260 },
       bottom: { xs: -40, md: -60 },
       right: { xs: -30, md: '25%' },
       rotate: 18,
-      opacity: { xs: 0.35, md: 0.9 },
+      opacity: { xs: 0.35, md: 0.7 },
       motion: 'sway',
       duration: 9,
       origin: 'bottom center',
     },
-    { src: leafUpright, width: 90, bottom: '14%', right: '3%', rotate: 24, desktopOnly: true, motion: 'float', duration: 8, delay: -2 },
+    { src: leafLong, width: 120, bottom: '4%', right: '2%', rotate: -32, desktopOnly: true, motion: 'float', duration: 7 },
+    { src: leafUpright, width: 80, top: '12%', left: '42%', rotate: 24, desktopOnly: true, motion: 'float', duration: 8, delay: -2 },
     { src: leafCrescent, width: 80, bottom: '10%', left: '44%', rotate: -30, desktopOnly: true, motion: 'float', duration: 6, delay: -4 },
   ],
   navbar: [
@@ -131,7 +131,7 @@ interface BotanicalDecorationProps {
  * @returns the decoration layer.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-14
  * @since 1.0.0
  */
 export default function BotanicalDecoration({ variant }: BotanicalDecorationProps): ReactElement {
