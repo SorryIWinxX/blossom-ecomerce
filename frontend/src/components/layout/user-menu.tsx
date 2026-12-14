@@ -109,7 +109,7 @@ export default function UserMenu(): ReactElement {
           My account
         </MenuItem>
         {user.role === 'ADMIN' && (
-          <MenuItem component={RouterLink} to="/admin" onClick={close}>
+          <MenuItem component={RouterLink} to="/admin/products" onClick={close}>
             <ListItemIcon>
               <StorefrontRoundedIcon fontSize="small" />
             </ListItemIcon>

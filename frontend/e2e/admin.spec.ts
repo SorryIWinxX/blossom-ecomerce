@@ -43,7 +43,7 @@ test.describe('store admin', () => {
     await signIn(page, 'admin@blossom.net', 'Admin123!')
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('menuitem', { name: 'Store admin' }).click()
-    await expect(page).toHaveURL('/admin')
+    await expect(page).toHaveURL('/admin/products')
 
     await page.getByRole('button', { name: 'New product' }).click()
     const create = page.getByRole('dialog', { name: 'New product' })
@@ -62,6 +62,7 @@ test.describe('store admin', () => {
     await expect(page.getByTestId('product-card')).toContainText('$39.90')
 
     await page.goto('/admin')
+    await expect(page).toHaveURL('/admin/products')
     await page.getByLabel('Search products').fill(name)
     await expect(page.getByTestId('admin-product-row')).toHaveCount(1)
     await page.getByRole('button', { name: `Edit ${name}` }).click()
@@ -82,7 +83,9 @@ test.describe('store admin', () => {
   test('an administrator creates, renames and deletes a category', async ({ page }) => {
     const name = uniqueName('E2E Category')
     await signIn(page, 'admin@blossom.net', 'Admin123!')
-    await page.goto('/admin?tab=categories')
+    await page.goto('/admin/products')
+    await page.getByRole('navigation', { name: 'Store admin' }).getByRole('link', { name: 'Categories' }).click()
+    await expect(page).toHaveURL('/admin/categories')
 
     await page.getByRole('button', { name: 'New category' }).click()
     const create = page.getByRole('dialog', { name: 'New category' })

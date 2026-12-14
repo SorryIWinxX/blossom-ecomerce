@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react'
+import { useAdminNotify } from '@/components/admin/admin-context'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import List from '@mui/material/List'
@@ -14,35 +15,30 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import CategoryFormDialog from '@/components/admin/category-form-dialog'
 import ConfirmDialog from '@/components/ui/confirm-dialog'
+import PageHeading from '@/components/admin/page-heading'
 import ErrorState from '@/components/ui/error-state'
 import type { CategoryResponse } from '@/payloads/responses/product'
 import { useDeleteCategoryMutation, useGetCategoriesQuery } from '@/services/products'
 import { errorMessage } from '@/utils/error-message'
 
-/** Properties of {@link AdminCategories}. */
-interface AdminCategoriesProps {
-  /** Shows a confirmation to the user. */
-  readonly notify: (message: string) => void
-}
-
-/** Dialog open on the categories tab. */
+/** Dialog open on the categories section. */
 type CategoryDialog =
   | { readonly kind: 'create' }
   | { readonly kind: 'rename'; readonly category: CategoryResponse }
   | { readonly kind: 'delete'; readonly category: CategoryResponse }
 
 /**
- * Categories tab of the administration: list with create, rename and delete. Categories that have products cannot
+ * Categories section of the store admin: list with create, rename and delete. Categories that have products cannot
  * be deleted; the backend explains why and the dialog shows it.
  *
- * @param props notification handler.
- * @returns the categories tab.
+ * @returns the categories section.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-13
  * @since 1.0.0
  */
-export default function AdminCategories({ notify }: AdminCategoriesProps): ReactElement {
+export default function AdminCategories(): ReactElement {
+  const notify = useAdminNotify()
   const [dialog, setDialog] = useState<CategoryDialog | null>(null)
   const { data: categories, isLoading, error, refetch } = useGetCategoriesQuery()
   const [deleteCategory, deletion] = useDeleteCategoryMutation()
@@ -112,6 +108,7 @@ export default function AdminCategories({ notify }: AdminCategoriesProps): React
 
   return (
     <Stack spacing={3} sx={{ maxWidth: 640 }}>
+      <PageHeading title="Categories" subtitle="Group the products customers filter the shop by." />
       <Button
         variant="contained"
         startIcon={<AddRoundedIcon />}

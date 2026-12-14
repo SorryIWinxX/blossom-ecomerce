@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react'
+import { useAdminNotify } from '@/components/admin/admin-context'
 import { Link as RouterLink } from 'react-router'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -23,6 +24,7 @@ import ProductFormDialog from '@/components/admin/product-form-dialog'
 import SearchField from '@/components/catalog/search-field'
 import StockChip from '@/components/catalog/stock-chip'
 import ConfirmDialog from '@/components/ui/confirm-dialog'
+import PageHeading from '@/components/admin/page-heading'
 import ErrorState from '@/components/ui/error-state'
 import type { ProductResponse } from '@/payloads/responses/product'
 import { useDeleteProductMutation, useGetCategoriesQuery, useSearchProductsQuery } from '@/services/products'
@@ -32,29 +34,23 @@ import { formatPrice } from '@/utils/format'
 /** Rows per page of the table. */
 const ROWS_PER_PAGE = 10
 
-/** Properties of {@link AdminProducts}. */
-interface AdminProductsProps {
-  /** Shows a confirmation to the user. */
-  readonly notify: (message: string) => void
-}
-
-/** Dialog open on the products tab. */
+/** Dialog open on the products section. */
 type ProductDialog =
   | { readonly kind: 'create' }
   | { readonly kind: 'edit'; readonly product: ProductResponse }
   | { readonly kind: 'delete'; readonly product: ProductResponse }
 
 /**
- * Products tab of the administration: searchable, paged table with create, edit and delete.
+ * Products section of the store admin: searchable, paged table with create, edit and delete.
  *
- * @param props notification handler.
- * @returns the products tab.
+ * @returns the products section.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-13
  * @since 1.0.0
  */
-export default function AdminProducts({ notify }: AdminProductsProps): ReactElement {
+export default function AdminProducts(): ReactElement {
+  const notify = useAdminNotify()
   const [name, setName] = useState('')
   const [page, setPage] = useState(0)
   const [dialog, setDialog] = useState<ProductDialog | null>(null)
@@ -160,6 +156,7 @@ export default function AdminProducts({ notify }: AdminProductsProps): ReactElem
 
   return (
     <Stack spacing={3}>
+      <PageHeading title="Products" subtitle="Add, edit and remove what customers can buy." />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
         <Box sx={{ flex: 1, maxWidth: { sm: 360 } }}>
           <SearchField
