@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
-/** WCAG 2.1 A and AA rules, the level BRAND.md asks for. */
+/** WCAG 2.1 A and AA rules. */
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
 /** Who looks at a screen: nobody signed in, the demo customer or the administrator. */

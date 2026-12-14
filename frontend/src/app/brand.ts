@@ -1,5 +1,5 @@
 /**
- * Blossom brand tokens, taken from docs/brand/BRAND.md.
+ * Blossom brand tokens.
  * The MUI theme and components that need raw colours or gradients read them from here.
  *
  * @author Daniel La Rotta
