@@ -8,6 +8,9 @@ import { defineConfig, devices } from '@playwright/test'
  * @version 2026-12-12
  * @since 1.0.0
  */
+/** Specs that change the catalog data. */
+const WRITING_SPECS = /(admin|cart-checkout)\.spec\.ts/
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -21,12 +24,12 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /admin\.spec\.ts/ },
+    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: WRITING_SPECS },
     {
-      // Admin specs change the catalog, so they run after the specs that count its products.
-      name: 'admin-chromium',
+      // These specs add products and orders, so they run after the specs that count the catalog.
+      name: 'writes-chromium',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /admin\.spec\.ts/,
+      testMatch: WRITING_SPECS,
       dependencies: ['desktop-chromium'],
     },
   ],
