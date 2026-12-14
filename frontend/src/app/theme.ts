@@ -38,7 +38,7 @@ const HEADING = 'var(--mui-palette-text-heading)'
  * </p>
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-14
  * @since 1.0.0
  */
 export const theme = createTheme({
@@ -138,7 +138,16 @@ export const theme = createTheme({
       },
     },
     MuiAlert: {
-      styleOverrides: { root: { borderRadius: 16 } },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderRadius: 16,
+          // Dark mode's success is a light lime: white text on it falls under 3:1, the night tone reads well.
+          '&.MuiAlert-filled.MuiAlert-colorSuccess': theme.applyStyles('dark', {
+            backgroundColor: brand.limeLight,
+            color: brand.night,
+          }),
+        }),
+      },
     },
     MuiAppBar: {
       defaultProps: { elevation: 0, color: 'transparent' },

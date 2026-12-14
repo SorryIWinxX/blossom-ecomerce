@@ -91,6 +91,28 @@ test.describe('catalog', () => {
     await expect(page.getByTestId('catalog-count')).toHaveText('5 products')
   })
 
+  test('adds products to the cart from the hero and the shop without opening them', async ({ page }) => {
+    await page.goto('/')
+    const showcase = page.getByTestId('showcase-product')
+    await expect(showcase).toHaveCount(3)
+    const featured = (await showcase.first().getByRole('link').textContent()) ?? ''
+    await showcase.first().getByRole('button', { name: `Add ${featured} to cart` }).click()
+    await expect(page.getByRole('alert')).toContainText(`${featured} added to your cart.`)
+
+    await page.goto('/products?q=snake')
+    const card = page.getByTestId('product-card')
+    await card.getByRole('button', { name: 'Add Snake Plant to cart' }).click()
+    await card.getByRole('button', { name: 'Add Snake Plant to cart' }).click()
+    await expect(card.getByTestId('quick-add-count')).toContainText('2')
+    await expect(page).toHaveURL('/products?q=snake')
+
+    await page.getByRole('alert').getByRole('link', { name: 'View cart' }).click()
+    const lines = page.getByTestId('cart-line')
+    await expect(lines).toHaveCount(2)
+    await expect(lines.filter({ hasText: featured })).toHaveCount(1)
+    await expect(lines.filter({ hasText: 'Snake Plant' }).getByTestId('cart-line-subtotal')).toHaveText('$59.80')
+  })
+
   test('shows a friendly page for unknown products', async ({ page }) => {
     await page.goto('/products/999999')
 

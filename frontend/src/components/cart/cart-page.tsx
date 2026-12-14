@@ -224,6 +224,7 @@ export default function CartPage(): ReactElement {
               {isAdmin && <Alert severity="info">Administrators cannot place orders. Sign in as a customer to buy.</Alert>}
               <Button
                 variant="contained"
+                color="secondary"
                 size="large"
                 loading={isLoading}
                 disabled={isAdmin}
