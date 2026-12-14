@@ -60,7 +60,10 @@ cd frontend && npm run lint && npm test && npm run build
 cd frontend && npx playwright install chromium && npm run e2e   # needs the compose stack running
 ```
 
-`e2e/full-flow.spec.ts` walks a new customer from registration to the order history and is always recorded: its video lands in `frontend/test-results/`.
+The E2E suite runs in three Playwright projects: `desktop-chromium` (read-only specs), `writes-chromium` (specs that create products and orders, after the first) and `mobile-chromium` (the smoke test and the whole journey on a Pixel 7).
+
+- `e2e/full-flow.spec.ts` walks a new customer from registration to the order history and is always recorded: its video lands in `frontend/test-results/`.
+- `e2e/accessibility.spec.ts` audits every screen with axe-core against WCAG 2.1 AA, in light and dark mode, and checks keyboard use: the skip link and a visible focus ring.
 
 ## Credits
 
