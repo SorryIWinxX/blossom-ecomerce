@@ -21,6 +21,7 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import ProductFormDialog from '@/components/admin/product-form-dialog'
+import ProductArt from '@/components/catalog/product-art'
 import SearchField from '@/components/catalog/search-field'
 import StockChip from '@/components/catalog/stock-chip'
 import ConfirmDialog from '@/components/ui/confirm-dialog'
@@ -107,9 +108,19 @@ export default function AdminProducts(): ReactElement {
             {data.content.map((product) => (
               <TableRow key={product.id} hover data-testid="admin-product-row">
                 <TableCell>
-                  <Link component={RouterLink} to={`/products/${String(product.id)}`} underline="hover" sx={{ fontWeight: 600 }}>
-                    {product.name}
-                  </Link>
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                    {/* The name next to it already says what it is, so screen readers skip the picture. */}
+                    <Box
+                      aria-hidden
+                      data-testid="admin-product-image"
+                      sx={{ width: 48, height: 48, flexShrink: 0, borderRadius: '12px', overflow: 'hidden' }}
+                    >
+                      <ProductArt product={product} />
+                    </Box>
+                    <Link component={RouterLink} to={`/products/${String(product.id)}`} underline="hover" sx={{ fontWeight: 600 }}>
+                      {product.name}
+                    </Link>
+                  </Stack>
                 </TableCell>
                 <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{product.category.name}</TableCell>
                 <TableCell align="right">{formatPrice(product.price)}</TableCell>
