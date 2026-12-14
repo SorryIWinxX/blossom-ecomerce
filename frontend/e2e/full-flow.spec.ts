@@ -8,7 +8,7 @@ test.use({ video: 'on' })
  * The whole journey of a new customer: register, sign in, search, open a product, buy it and find the order in the
  * history.
  */
-test('a new customer registers, buys a product and finds the order in the history', async ({ page, request }) => {
+test('a new customer registers, buys a product and finds the order in the history', async ({ page, request, isMobile }) => {
   const catalog = await Catalog.open(request)
   try {
     const bouquet = await catalog.product(`E2E Spring Bouquet ${unique()}`, 34.9, 8)
@@ -38,7 +38,10 @@ test('a new customer registers, buys a product and finds the order in the histor
 
     await test.step('search the catalog and open the product', async () => {
       await page.goto('/products')
-      await page.getByLabel('Search products').fill(bouquet.name)
+      // Phones keep the filters in a drawer; the side panel is still in the page, hidden.
+      if (isMobile) await page.getByRole('button', { name: 'Filters' }).click()
+      await page.getByLabel('Search products').filter({ visible: true }).fill(bouquet.name)
+      if (isMobile) await page.getByRole('button', { name: 'Show results' }).click()
       await expect(page.getByTestId('product-card')).toHaveCount(1)
       await page.getByTestId('product-card').getByRole('link', { name: bouquet.name }).first().click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(bouquet.name)

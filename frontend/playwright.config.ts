@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
  * Override the target with E2E_BASE_URL, for example http://localhost:5173 for the Vite dev server.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-14
  * @since 1.0.0
  */
 /** Specs that change the catalog data. */
@@ -31,6 +31,13 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       testMatch: WRITING_SPECS,
       dependencies: ['desktop-chromium'],
+    },
+    {
+      // The smoke test and the whole customer journey once more on a phone.
+      name: 'mobile-chromium',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /(smoke|full-flow)\.spec\.ts/,
+      dependencies: ['writes-chromium'],
     },
   ],
 })
