@@ -224,12 +224,13 @@ describe('Store admin categories', () => {
     renderAdmin('/admin/categories')
     const sidebar = screen.getByTestId('admin-sidebar')
     expect(sidebar).toHaveAttribute('data-state', 'expanded')
-    expect(within(sidebar).getByText('Manage')).toBeInTheDocument()
+    expect(within(sidebar).getByText('Manage')).not.toHaveAttribute('aria-hidden', 'true')
 
     await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
 
     expect(sidebar).toHaveAttribute('data-state', 'collapsed')
-    expect(within(sidebar).queryByText('Manage')).not.toBeInTheDocument()
+    // Labels stay in place and fade out, so nothing jumps; they are hidden from assistive technology meanwhile.
+    expect(within(sidebar).getByText('Manage')).toHaveAttribute('aria-hidden', 'true')
     // Entries keep their names for assistive technology.
     expect(within(sidebar).getByRole('link', { name: 'Products' })).toBeInTheDocument()
     expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('collapsed')

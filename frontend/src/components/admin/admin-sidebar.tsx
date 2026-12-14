@@ -13,6 +13,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import type { Theme } from '@mui/material/styles'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
@@ -25,19 +26,36 @@ import BrandLogo from '@/components/ui/brand-logo'
 import { selectCurrentUser } from '@/store/auth-slice'
 import { initials } from '@/utils/initials'
 
-/** Shared look of the sidebar entries: compact, rounded, quiet until hovered or selected. */
-const itemSx = (collapsed: boolean) =>
+/**
+ * Text that fades out while the sidebar narrows and back in while it widens. It stays in place and on one line, so
+ * nothing jumps or wraps during the width animation; the sidebar clips what does not fit yet.
+ *
+ * @param collapsed whether the sidebar is collapsed.
+ * @returns the style of the text.
+ */
+const fade = (collapsed: boolean) => (theme: Theme) =>
   ({
-    borderRadius: '10px',
-    minHeight: 38,
-    px: 1.25,
-    mb: 0.25,
-    justifyContent: collapsed ? 'center' : 'flex-start',
-    color: 'text.secondary',
-    '&:hover': { bgcolor: 'action.hover', color: 'text.primary' },
-    '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'action.selected', color: 'text.primary' },
-    '& .MuiListItemIcon-root': { minWidth: collapsed ? 0 : 34, color: 'inherit' },
+    opacity: collapsed ? 0 : 1,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    transition: theme.transitions.create('opacity', { duration: theme.transitions.duration.shorter }),
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   }) as const
+
+/**
+ * Shared look of the sidebar entries: compact, rounded, quiet until hovered or selected. The padding is the same
+ * open or collapsed, so the icon sits exactly in the middle of the 48 px wide collapsed entry and never moves.
+ */
+const itemSx = {
+  borderRadius: '10px',
+  minHeight: 38,
+  px: '14px',
+  mb: 0.25,
+  color: 'text.secondary',
+  '&:hover': { bgcolor: 'action.hover', color: 'text.primary' },
+  '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'action.selected', color: 'text.primary' },
+  '& .MuiListItemIcon-root': { minWidth: 34, color: 'inherit' },
+} as const
 
 /** Properties of {@link SidebarItem}. */
 interface SidebarItemProps {
@@ -65,15 +83,15 @@ function SidebarItem({ to, label, icon, collapsed, selected = false, onNavigate 
         aria-label={label}
         aria-current={selected ? 'page' : undefined}
         onClick={onNavigate}
-        sx={itemSx(collapsed)}
+        sx={itemSx}
       >
         <ListItemIcon>{icon}</ListItemIcon>
-        {!collapsed && (
-          <ListItemText
-            primary={label}
-            slotProps={{ primary: { sx: { fontSize: '0.92rem', fontWeight: selected ? 600 : 500, whiteSpace: 'nowrap' } } }}
-          />
-        )}
+        <ListItemText
+          aria-hidden={collapsed}
+          primary={label}
+          sx={fade(collapsed)}
+          slotProps={{ primary: { sx: { fontSize: '0.92rem', fontWeight: selected ? 600 : 500 } } }}
+        />
       </ListItemButton>
     </Tooltip>
   )
@@ -87,7 +105,8 @@ interface SidebarGroupProps {
 }
 
 /**
- * Group of entries with a small label; collapsed, the label gives way to a thin divider.
+ * Group of entries with a small label. Collapsed, the label fades out but keeps its room, so the entries below stay
+ * where they are.
  *
  * @param props label, state and entries.
  * @returns the group.
@@ -95,18 +114,15 @@ interface SidebarGroupProps {
 function SidebarGroup({ label, collapsed, children }: SidebarGroupProps): ReactElement {
   return (
     <Box sx={{ mb: 1.5 }}>
-      {collapsed ? (
-        <Divider sx={{ mx: 1, my: 1.25 }} />
-      ) : (
-        <Typography
-          component="h2"
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: 'block', px: 1.25, py: 0.75, fontWeight: 500 }}
-        >
-          {label}
-        </Typography>
-      )}
+      <Typography
+        component="h2"
+        variant="caption"
+        color="text.secondary"
+        aria-hidden={collapsed}
+        sx={[{ display: 'block', height: 28, lineHeight: '28px', px: '14px', fontWeight: 500 }, fade(collapsed)]}
+      >
+        {label}
+      </Typography>
       <List disablePadding>{children}</List>
     </Box>
   )
@@ -143,7 +159,7 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
       <Stack
         direction="row"
         spacing={1.25}
-        sx={{ alignItems: 'center', p: 1, minHeight: 52, justifyContent: collapsed ? 'center' : 'flex-start' }}
+        sx={{ alignItems: 'center', p: 1, minHeight: 52 }}
       >
         <Box
           sx={{
@@ -158,14 +174,12 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
         >
           <BrandLogo kind="icon" tone="white" height={18} />
         </Box>
-        {!collapsed && (
-          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }}>Blossom</Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2, display: 'block' }}>
-              Store admin
-            </Typography>
-          </Box>
-        )}
+        <Box aria-hidden={collapsed} sx={[{ minWidth: 0 }, fade(collapsed)]}>
+          <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }}>Blossom</Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2, display: 'block' }}>
+            Store admin
+          </Typography>
+        </Box>
       </Stack>
 
       <Box component="nav" aria-label="Store admin" sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', mt: 1 }}>
@@ -202,7 +216,7 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
               borderRadius: '10px',
               p: 1,
               gap: 1.25,
-              justifyContent: collapsed ? 'center' : 'flex-start',
+              justifyContent: 'flex-start',
               textAlign: 'left',
               '&:hover': { bgcolor: 'action.hover' },
             }}
@@ -210,19 +224,21 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
             <Avatar variant="rounded" sx={{ width: 32, height: 32, borderRadius: '9px', bgcolor: 'primary.main', fontSize: '0.85rem' }}>
               {initials(user.fullName)}
             </Avatar>
-            {!collapsed && (
-              <>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.9rem', lineHeight: 1.25 }}>
-                    {user.fullName}
-                  </Typography>
-                  <Typography noWrap variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.25 }}>
-                    {user.email}
-                  </Typography>
-                </Box>
-                <UnfoldMoreRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-              </>
-            )}
+            <Stack
+              direction="row"
+              aria-hidden={collapsed}
+              sx={[{ flex: 1, minWidth: 0, alignItems: 'center', gap: 1 }, fade(collapsed)]}
+            >
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.9rem', lineHeight: 1.25 }}>
+                  {user.fullName}
+                </Typography>
+                <Typography noWrap variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.25 }}>
+                  {user.email}
+                </Typography>
+              </Box>
+              <UnfoldMoreRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+            </Stack>
           </ButtonBase>
           <Menu
             anchorEl={anchor}

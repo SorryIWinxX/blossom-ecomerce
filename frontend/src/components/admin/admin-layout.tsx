@@ -84,7 +84,10 @@ export default function AdminLayout(): ReactElement {
           display: { xs: 'none', md: 'block' },
           width,
           flexShrink: 0,
+          // Contents keep their place and fade; the sidebar clips them while it grows or shrinks.
+          overflow: 'hidden',
           transition: theme.transitions.create('width', { duration: theme.transitions.duration.shorter }),
+          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
       >
         <AdminSidebar collapsed={collapsed} />
