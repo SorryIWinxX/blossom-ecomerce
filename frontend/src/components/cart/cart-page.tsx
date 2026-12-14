@@ -32,6 +32,7 @@ import {
 } from '@/store/cart-slice'
 import { errorMessage } from '@/utils/error-message'
 import { formatPrice } from '@/utils/format'
+import { countOf, countUnits } from '@/utils/orders'
 
 /** Properties of {@link OrderPlaced}. */
 interface OrderPlacedProps {
@@ -46,7 +47,7 @@ interface OrderPlacedProps {
  * @returns the confirmation.
  */
 function OrderPlaced({ order }: OrderPlacedProps): ReactElement {
-  const units = order.items.reduce((count, item) => count + item.quantity, 0)
+  const units = countUnits(order)
   return (
     <Stack data-testid="order-placed" spacing={2} sx={{ alignItems: 'center', textAlign: 'center', py: 8 }}>
       <CheckCircleRoundedIcon color="success" sx={{ fontSize: 72 }} />
@@ -54,12 +55,17 @@ function OrderPlaced({ order }: OrderPlacedProps): ReactElement {
         Thank you for your order!
       </Typography>
       <Typography color="text.secondary">
-        Order #{order.id} · {units} {units === 1 ? 'item' : 'items'} · {formatPrice(order.total)}
+        Order #{order.id} · {countOf(units, 'item')} · {formatPrice(order.total)}
       </Typography>
       <Typography color="text.secondary">We will prepare your flowers and let you know when they ship.</Typography>
-      <Button component={RouterLink} to="/products" variant="contained">
-        Keep shopping
-      </Button>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+        <Button component={RouterLink} to={`/orders/${String(order.id)}`} variant="contained">
+          View order
+        </Button>
+        <Button component={RouterLink} to="/products" variant="outlined">
+          Keep shopping
+        </Button>
+      </Stack>
     </Stack>
   )
 }

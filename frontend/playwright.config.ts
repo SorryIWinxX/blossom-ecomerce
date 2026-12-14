@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test'
  * @since 1.0.0
  */
 /** Specs that change the catalog data. */
-const WRITING_SPECS = /(admin|cart-checkout)\.spec\.ts/
+const WRITING_SPECS = /(admin|cart-checkout|order-history|full-flow)\.spec\.ts/
 
 export default defineConfig({
   testDir: './e2e',

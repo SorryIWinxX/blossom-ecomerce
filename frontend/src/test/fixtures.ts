@@ -2,6 +2,7 @@ import type { RootState } from '@/app/store'
 import type { AuthResponse } from '@/payloads/responses/auth'
 import type { PageResponse } from '@/payloads/responses/page'
 import type { CartItem } from '@/store/cart-slice'
+import type { OrderResponse } from '@/payloads/responses/order'
 import type { ProductResponse } from '@/payloads/responses/product'
 
 /** Base URL of the API in tests (jsdom runs on http://localhost:3000). */
@@ -84,4 +85,59 @@ export const cartItem = (productId: number, name: string, overrides: Partial<Car
   stock: 20,
   quantity: 1,
   ...overrides,
+})
+
+/**
+ * Builds a placed order with a bouquet and a vase.
+ *
+ * @param id order number.
+ * @param overrides other fields.
+ * @returns the order.
+ */
+export const placedOrder = (id: number, overrides: Partial<OrderResponse> = {}): OrderResponse => ({
+  id,
+  status: 'PENDING',
+  total: 145.8,
+  createdAt: '2026-12-13T12:00:00Z',
+  items: [
+    {
+      productId: 1,
+      productName: 'Classic Red Roses',
+      imageUrl: null,
+      category: categories[0],
+      quantity: 2,
+      unitPrice: 59.9,
+      subtotal: 119.8,
+    },
+    {
+      productId: 2,
+      productName: 'Ceramic Bud Vase',
+      imageUrl: null,
+      category: categories[0],
+      quantity: 1,
+      unitPrice: 26,
+      subtotal: 26,
+    },
+  ],
+  ...overrides,
+})
+
+/**
+ * Wraps orders in a page of the order history.
+ *
+ * @param content orders of the page.
+ * @param totalElements orders across all pages.
+ * @param pageNumber zero-based page.
+ * @returns the page.
+ */
+export const ordersPage = (
+  content: OrderResponse[],
+  totalElements = content.length,
+  pageNumber = 0,
+): PageResponse<OrderResponse> => ({
+  content,
+  page: pageNumber,
+  size: 10,
+  totalElements,
+  totalPages: Math.ceil(totalElements / 10),
 })

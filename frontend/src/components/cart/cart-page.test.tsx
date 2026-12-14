@@ -7,7 +7,7 @@ import CartPage from '@/components/cart/cart-page'
 import type { CartItem } from '@/store/cart-slice'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
-import { adminState, API_URL, cartItem, signedInState } from '@/test/fixtures'
+import { adminState, API_URL, cartItem, categories, signedInState } from '@/test/fixtures'
 
 /** Store state with a cart, for a visitor or a signed-in user. */
 const withCart = (items: CartItem[], base: Partial<RootState> = {}): Partial<RootState> => ({ ...base, cart: { items } })
@@ -67,8 +67,8 @@ describe('CartPage', () => {
             total: 145.8,
             createdAt: '2026-12-13T10:00:00Z',
             items: [
-              { productId: 1, productName: 'Classic Red Roses', quantity: 2, unitPrice: 59.9, subtotal: 119.8 },
-              { productId: 2, productName: 'Ceramic Bud Vase', quantity: 1, unitPrice: 26, subtotal: 26 },
+              { productId: 1, productName: 'Classic Red Roses', imageUrl: null, category: categories[0], quantity: 2, unitPrice: 59.9, subtotal: 119.8 },
+              { productId: 2, productName: 'Ceramic Bud Vase', imageUrl: null, category: categories[0], quantity: 1, unitPrice: 26, subtotal: 26 },
             ],
           },
           { status: 201 },
@@ -83,6 +83,7 @@ describe('CartPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByTestId('order-placed')).toHaveTextContent('Order #42 · 3 items · $145.80')
+    expect(screen.getByRole('link', { name: 'View order' })).toHaveAttribute('href', '/orders/42')
     expect(body).toEqual({ items: [{ productId: 1, quantity: 2 }, { productId: 2, quantity: 1 }] })
     expect(store.getState().cart.items).toEqual([])
   })

@@ -47,6 +47,8 @@ Protected endpoints expect `Authorization: Bearer <token>`; errors always answer
 | PUT | `/api/products/{product-id}` | admin | Update a product |
 | DELETE | `/api/products/{product-id}` | admin | Remove a product from the catalog (logical delete, 204) |
 | POST | `/api/orders` | customer | Place an order `{items: [{productId, quantity}]}`: charges current prices and takes the stock in one transaction (201; 400 if malformed; 409 if a product is unavailable or short of stock) |
+| GET | `/api/orders/me?page&size` | customer | The customer's orders with their items, newest first (size 1–20, default 10; 400 if the paging is invalid) |
+| GET | `/api/orders/{order-id}` | owner or admin | One order with its items (403 if it belongs to another customer; 404 if it does not exist) |
 
 The JWT secret and lifetime come from `JWT_SECRET` (at least 32 characters) and `JWT_EXPIRATION_MINUTES`.
 
@@ -57,6 +59,8 @@ cd backend && ./mvnw verify                          # unit + MockMvc + Testcont
 cd frontend && npm run lint && npm test && npm run build
 cd frontend && npx playwright install chromium && npm run e2e   # needs the compose stack running
 ```
+
+`e2e/full-flow.spec.ts` walks a new customer from registration to the order history and is always recorded: its video lands in `frontend/test-results/`.
 
 ## Credits
 

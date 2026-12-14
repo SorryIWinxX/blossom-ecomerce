@@ -23,3 +23,17 @@ export interface OrderRequest {
   /** One line per product. */
   readonly items: readonly OrderItemRequest[]
 }
+
+/**
+ * Page of `GET /api/orders/me` to read.
+ *
+ * @author Daniel La Rotta
+ * @version 2026-12-13
+ * @since 1.0.0
+ */
+export interface OrderHistoryRequest {
+  /** Zero-based page. */
+  readonly page: number
+  /** Orders per page, 1 to 20. */
+  readonly size: number
+}
