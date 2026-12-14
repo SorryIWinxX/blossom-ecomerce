@@ -37,7 +37,7 @@ import net.blossom.ecommerce.utils.Constants;
  */
 @Tag(name = "Products", description = "Catalog search and product management")
 @RestController
-@RequestMapping(path = Constants.PRODUCTS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/products", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class ProductController {
 
@@ -106,7 +106,7 @@ public class ProductController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProductResponse> create(@RequestBody final ProductRequest request) {
         final ProductResponse created = productService.create(request);
-        return ResponseEntity.created(URI.create(Constants.PRODUCTS_PATH + "/" + created.id())).body(created);
+        return ResponseEntity.created(URI.create("/api/products/" + created.id())).body(created);
     }
 
     /**

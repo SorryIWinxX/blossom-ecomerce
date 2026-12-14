@@ -21,7 +21,6 @@ import net.blossom.ecommerce.payloads.auth.response.AuthResponse;
 import net.blossom.ecommerce.payloads.auth.response.UserResponse;
 import net.blossom.ecommerce.services.auth.AuthService;
 import net.blossom.ecommerce.services.auth.AuthenticatedUser;
-import net.blossom.ecommerce.utils.Constants;
 
 /**
  * Registration, login and profile of the signed-in user.
@@ -32,7 +31,7 @@ import net.blossom.ecommerce.utils.Constants;
  */
 @Tag(name = "Authentication", description = "Customer registration, login with JWT and current user")
 @RestController
-@RequestMapping(path = Constants.AUTH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class AuthController {
 

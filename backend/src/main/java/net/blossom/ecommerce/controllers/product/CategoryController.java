@@ -33,7 +33,7 @@ import net.blossom.ecommerce.utils.Constants;
  */
 @Tag(name = "Categories", description = "Categories used to filter the catalog")
 @RestController
-@RequestMapping(path = Constants.CATEGORIES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/categories", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class CategoryController {
 
@@ -64,7 +64,7 @@ public class CategoryController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CategoryResponse> create(@RequestBody final CategoryRequest request) {
         final CategoryResponse created = categoryService.create(request);
-        return ResponseEntity.created(URI.create(Constants.CATEGORIES_PATH + "/" + created.id())).body(created);
+        return ResponseEntity.created(URI.create("/api/categories/" + created.id())).body(created);
     }
 
     /**
