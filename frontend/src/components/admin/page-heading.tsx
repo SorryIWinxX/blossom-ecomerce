@@ -23,7 +23,7 @@ interface PageHeadingProps {
 export default function PageHeading({ title, subtitle }: PageHeadingProps): ReactElement {
   return (
     <Box>
-      <Typography variant="h3" component="h1">
+      <Typography variant="h4" component="h1">
         {title}
       </Typography>
       <Typography color="text.secondary">{subtitle}</Typography>

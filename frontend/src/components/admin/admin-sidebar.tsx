@@ -1,0 +1,264 @@
+import { useState, type ReactElement, type ReactNode } from 'react'
+import { NavLink, Link as RouterLink, useLocation } from 'react-router'
+import Avatar from '@mui/material/Avatar'
+import Box from '@mui/material/Box'
+import ButtonBase from '@mui/material/ButtonBase'
+import Divider from '@mui/material/Divider'
+import List from '@mui/material/List'
+import ListItemButton from '@mui/material/ListItemButton'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import ListItemText from '@mui/material/ListItemText'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import Stack from '@mui/material/Stack'
+import Tooltip from '@mui/material/Tooltip'
+import Typography from '@mui/material/Typography'
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
+import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
+import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded'
+import { useAppSelector } from '@/app/hooks'
+import { brand } from '@/app/brand'
+import { ADMIN_SECTIONS } from '@/components/admin/admin-sections'
+import { useSignOut } from '@/components/auth/sign-out'
+import BrandLogo from '@/components/ui/brand-logo'
+import { selectCurrentUser } from '@/store/auth-slice'
+import { initials } from '@/utils/initials'
+
+/** Shared look of the sidebar entries: compact, rounded, quiet until hovered or selected. */
+const itemSx = (collapsed: boolean) =>
+  ({
+    borderRadius: '10px',
+    minHeight: 38,
+    px: 1.25,
+    mb: 0.25,
+    justifyContent: collapsed ? 'center' : 'flex-start',
+    color: 'text.secondary',
+    '&:hover': { bgcolor: 'action.hover', color: 'text.primary' },
+    '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'action.selected', color: 'text.primary' },
+    '& .MuiListItemIcon-root': { minWidth: collapsed ? 0 : 34, color: 'inherit' },
+  }) as const
+
+/** Properties of {@link SidebarItem}. */
+interface SidebarItemProps {
+  readonly to: string
+  readonly label: string
+  readonly icon: ReactNode
+  readonly collapsed: boolean
+  readonly selected?: boolean
+  readonly onNavigate?: () => void
+}
+
+/**
+ * One entry of the sidebar. Collapsed, it shows only the icon and names itself in a tooltip.
+ *
+ * @param props destination, label, icon and state.
+ * @returns the entry.
+ */
+function SidebarItem({ to, label, icon, collapsed, selected = false, onNavigate }: SidebarItemProps): ReactElement {
+  return (
+    <Tooltip title={collapsed ? label : ''} placement="right">
+      <ListItemButton
+        component={NavLink}
+        to={to}
+        selected={selected}
+        aria-label={label}
+        aria-current={selected ? 'page' : undefined}
+        onClick={onNavigate}
+        sx={itemSx(collapsed)}
+      >
+        <ListItemIcon>{icon}</ListItemIcon>
+        {!collapsed && (
+          <ListItemText
+            primary={label}
+            slotProps={{ primary: { sx: { fontSize: '0.92rem', fontWeight: selected ? 600 : 500, whiteSpace: 'nowrap' } } }}
+          />
+        )}
+      </ListItemButton>
+    </Tooltip>
+  )
+}
+
+/** Properties of {@link SidebarGroup}. */
+interface SidebarGroupProps {
+  readonly label: string
+  readonly collapsed: boolean
+  readonly children: ReactNode
+}
+
+/**
+ * Group of entries with a small label; collapsed, the label gives way to a thin divider.
+ *
+ * @param props label, state and entries.
+ * @returns the group.
+ */
+function SidebarGroup({ label, collapsed, children }: SidebarGroupProps): ReactElement {
+  return (
+    <Box sx={{ mb: 1.5 }}>
+      {collapsed ? (
+        <Divider sx={{ mx: 1, my: 1.25 }} />
+      ) : (
+        <Typography
+          component="h2"
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: 'block', px: 1.25, py: 0.75, fontWeight: 500 }}
+        >
+          {label}
+        </Typography>
+      )}
+      <List disablePadding>{children}</List>
+    </Box>
+  )
+}
+
+/** Properties of {@link AdminSidebar}. */
+interface AdminSidebarProps {
+  /** Shows only the icons. */
+  readonly collapsed: boolean
+  /** Called after choosing an entry, to close the sidebar on phones. */
+  readonly onNavigate?: () => void
+}
+
+/**
+ * Sidebar of the store admin, in the spirit of the shadcn/ui sidebar: the store at the top, the sections in groups
+ * and the signed-in user at the bottom with their account menu.
+ *
+ * @param props collapsed state and navigation handler.
+ * @returns the sidebar contents.
+ *
+ * @author Daniel La Rotta
+ * @version 2026-12-13
+ * @since 1.0.0
+ */
+export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProps): ReactElement {
+  const { pathname } = useLocation()
+  const user = useAppSelector(selectCurrentUser)
+  const signOut = useSignOut()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const close = (): void => setAnchor(null)
+
+  return (
+    <Stack sx={{ height: '100%', p: 1, overflow: 'hidden' }}>
+      <Stack
+        direction="row"
+        spacing={1.25}
+        sx={{ alignItems: 'center', p: 1, minHeight: 52, justifyContent: collapsed ? 'center' : 'flex-start' }}
+      >
+        <Box
+          sx={{
+            width: 32,
+            height: 32,
+            flexShrink: 0,
+            borderRadius: '9px',
+            background: brand.gradient,
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <BrandLogo kind="icon" tone="white" height={18} />
+        </Box>
+        {!collapsed && (
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }}>Blossom</Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2, display: 'block' }}>
+              Store admin
+            </Typography>
+          </Box>
+        )}
+      </Stack>
+
+      <Box component="nav" aria-label="Store admin" sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', mt: 1 }}>
+        <SidebarGroup label="Manage" collapsed={collapsed}>
+          {ADMIN_SECTIONS.map((section) => (
+            <SidebarItem
+              key={section.to}
+              {...section}
+              collapsed={collapsed}
+              selected={pathname.startsWith(section.to)}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </SidebarGroup>
+        <SidebarGroup label="Store" collapsed={collapsed}>
+          <SidebarItem
+            to="/products"
+            label="View shop"
+            icon={<StorefrontRoundedIcon fontSize="small" />}
+            collapsed={collapsed}
+            onNavigate={onNavigate}
+          />
+        </SidebarGroup>
+      </Box>
+
+      {user && (
+        <>
+          <ButtonBase
+            aria-label="Account menu"
+            aria-haspopup="menu"
+            aria-expanded={Boolean(anchor)}
+            onClick={(event) => setAnchor(event.currentTarget)}
+            sx={{
+              borderRadius: '10px',
+              p: 1,
+              gap: 1.25,
+              justifyContent: collapsed ? 'center' : 'flex-start',
+              textAlign: 'left',
+              '&:hover': { bgcolor: 'action.hover' },
+            }}
+          >
+            <Avatar variant="rounded" sx={{ width: 32, height: 32, borderRadius: '9px', bgcolor: 'primary.main', fontSize: '0.85rem' }}>
+              {initials(user.fullName)}
+            </Avatar>
+            {!collapsed && (
+              <>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.9rem', lineHeight: 1.25 }}>
+                    {user.fullName}
+                  </Typography>
+                  <Typography noWrap variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.25 }}>
+                    {user.email}
+                  </Typography>
+                </Box>
+                <UnfoldMoreRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+              </>
+            )}
+          </ButtonBase>
+          <Menu
+            anchorEl={anchor}
+            open={Boolean(anchor)}
+            onClose={close}
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+            slotProps={{ paper: { sx: { ml: 1, minWidth: 220 } } }}
+          >
+            <Box sx={{ px: 2, py: 1.25 }}>
+              <Typography sx={{ fontWeight: 600 }}>{user.fullName}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {user.email}
+              </Typography>
+            </Box>
+            <Divider />
+            <MenuItem component={RouterLink} to="/account" onClick={close}>
+              <ListItemIcon>
+                <PersonRoundedIcon fontSize="small" />
+              </ListItemIcon>
+              My account
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                close()
+                signOut()
+              }}
+            >
+              <ListItemIcon>
+                <LogoutRoundedIcon fontSize="small" />
+              </ListItemIcon>
+              Sign out
+            </MenuItem>
+          </Menu>
+        </>
+      )}
+    </Stack>
+  )
+}

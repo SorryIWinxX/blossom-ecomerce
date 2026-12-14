@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminCategories from '@/components/admin/admin-categories'
-import AdminLayout from '@/components/admin/admin-layout'
+import AdminLayout, { SIDEBAR_STORAGE_KEY } from '@/components/admin/admin-layout'
 import AdminProducts from '@/components/admin/admin-products'
+import AppLayout from '@/components/layout/app-layout'
 import type { CategoryResponse, ProductResponse } from '@/payloads/responses/product'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
@@ -36,8 +37,27 @@ const renderAdmin = (path: string) =>
           { path: 'categories', element: <AdminCategories /> },
         ],
       },
+      { path: '/', element: <AppLayout />, children: [{ index: true, element: <p>Home page</p> }] },
     ],
   })
+
+/** Makes the layout believe it runs on a desktop screen (jsdom has no media queries). */
+const useDesktopScreen = (): void => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: true,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  }))
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 beforeEach(() => {
   products = [product(1, 'Classic Red Roses'), product(2, 'Jade Plant', { category: seedCategories[1] })]
@@ -177,7 +197,16 @@ describe('Store admin categories', () => {
     expect(requests).toContainEqual({ method: 'DELETE', path: '/api/categories/1', body: null })
   })
 
-  it('moves between sections from the drawer', async () => {
+  it('shows the sidebar instead of the shop app bar', async () => {
+    renderAdmin('/admin/products')
+
+    expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Blossom home' })).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Store admin' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Store admin/Products')
+  })
+
+  it('moves between sections from the sidebar', async () => {
     const { router } = renderAdmin('/admin/products')
     const menu = screen.getByRole('navigation', { name: 'Store admin' })
     expect(within(menu).getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page')
@@ -187,18 +216,51 @@ describe('Store admin categories', () => {
     expect(router.state.location.pathname).toBe('/admin/categories')
     expect(await screen.findByRole('heading', { name: 'Categories' })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Categories' })).toHaveAttribute('aria-current', 'page')
-    expect(within(menu).getByRole('link', { name: 'Back to the shop' })).toHaveAttribute('href', '/products')
+    expect(within(menu).getByRole('link', { name: 'View shop' })).toHaveAttribute('href', '/products')
   })
 
-  it('opens the drawer from a button on small screens and closes it after choosing', async () => {
+  it('collapses the sidebar to icons on desktop and remembers it', async () => {
+    useDesktopScreen()
+    renderAdmin('/admin/categories')
+    const sidebar = screen.getByTestId('admin-sidebar')
+    expect(sidebar).toHaveAttribute('data-state', 'expanded')
+    expect(within(sidebar).getByText('Manage')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+
+    expect(sidebar).toHaveAttribute('data-state', 'collapsed')
+    expect(within(sidebar).queryByText('Manage')).not.toBeInTheDocument()
+    // Entries keep their names for assistive technology.
+    expect(within(sidebar).getByRole('link', { name: 'Products' })).toBeInTheDocument()
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('collapsed')
+
+    await userEvent.keyboard('{Control>}b{/Control}')
+    expect(sidebar).toHaveAttribute('data-state', 'expanded')
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe('expanded')
+  })
+
+  it('opens the sidebar over the page on phones and closes it after choosing', async () => {
     const { router } = renderAdmin('/admin/categories')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Open admin menu' }))
-    // While the drawer is open the rest of the page is hidden from assistive technology.
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    // While it is open the rest of the page is hidden from assistive technology.
     const drawer = await screen.findByRole('presentation')
     await userEvent.click(within(drawer).getByRole('link', { name: 'Products' }))
 
     expect(router.state.location.pathname).toBe('/admin/products')
     await waitFor(() => expect(screen.queryByRole('presentation')).not.toBeInTheDocument())
+  })
+
+  it('shows the administrator at the bottom and signs out from there', async () => {
+    const { store, router } = renderAdmin('/admin/products')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+    expect(screen.getByRole('menu')).toHaveTextContent('Ada Admin')
+    expect(screen.getByRole('menuitem', { name: 'My account' })).toHaveAttribute('href', '/account')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
+
+    expect(await screen.findByText('Home page')).toBeInTheDocument()
+    await waitFor(() => expect(store.getState().auth.session).toBeNull())
+    expect(router.state.location.pathname).toBe('/')
   })
 })
