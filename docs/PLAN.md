@@ -1,5 +1,9 @@
 # Blossom E-commerce: Project Plan
 
+> **Status (2026-12-14): delivered.** Every phase below is merged into `main`. Some library versions moved on
+> during the work (Material UI 9, React Router 8, jjwt 0.13); the [README](../README.md) lists what was built, the
+> design decisions and the challenges.
+
 ## Context
 This plan covers the Blossom full-stack assessment: an e-commerce application to manage products, users and orders. The evaluation weights are:
 
