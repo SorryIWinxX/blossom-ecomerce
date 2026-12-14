@@ -44,6 +44,9 @@ test.describe('store admin', () => {
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('menuitem', { name: 'Store admin' }).click()
     await expect(page).toHaveURL('/admin/products')
+    // The store admin replaces the shop app bar with its sidebar.
+    await expect(page.getByRole('navigation', { name: 'Store admin' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Blossom home' })).toHaveCount(0)
 
     await page.getByRole('button', { name: 'New product' }).click()
     const create = page.getByRole('dialog', { name: 'New product' })
@@ -80,7 +83,7 @@ test.describe('store admin', () => {
     await expect(page.getByTestId('catalog-empty')).toBeVisible()
   })
 
-  test('an administrator creates, renames and deletes a category', async ({ page }) => {
+  test('an administrator creates, renames and deletes a category, then signs out', async ({ page }) => {
     const name = uniqueName('E2E Category')
     await signIn(page, 'admin@blossom.net', 'Admin123!')
     await page.goto('/admin/products')
@@ -109,5 +112,12 @@ test.describe('store admin', () => {
     const refuse = page.getByRole('dialog', { name: 'Delete Gifts?' })
     await refuse.getByRole('button', { name: 'Delete category' }).click()
     await expect(refuse).toContainText('This category has products, so it cannot be deleted.')
+    await refuse.getByRole('button', { name: 'Cancel' }).click()
+
+    // Signing out from the sidebar goes back to the shop.
+    await page.getByRole('button', { name: 'Account menu' }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   })
 })

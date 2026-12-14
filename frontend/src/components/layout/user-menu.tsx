@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react'
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
+import { useState, type ReactElement } from 'react'
+import { Link as RouterLink } from 'react-router'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -12,9 +12,9 @@ import Typography from '@mui/material/Typography'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
-import { useAppDispatch, useAppSelector } from '@/app/hooks'
-import { api } from '@/services/api'
-import { selectCurrentUser, signedOut } from '@/store/auth-slice'
+import { useAppSelector } from '@/app/hooks'
+import { useSignOut } from '@/components/auth/sign-out'
+import { selectCurrentUser } from '@/store/auth-slice'
 import { initials } from '@/utils/initials'
 
 /**
@@ -24,31 +24,13 @@ import { initials } from '@/utils/initials'
  * @returns the user menu.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-13
  * @since 1.0.0
  */
 export default function UserMenu(): ReactElement {
-  const dispatch = useAppDispatch()
-  const navigate = useNavigate()
   const user = useAppSelector(selectCurrentUser)
-  const location = useLocation()
+  const signOut = useSignOut()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  // Set while leaving the current page to sign out; see signOut.
-  const signingOut = useRef(false)
-
-  const finishSignOut = useCallback((): void => {
-    dispatch(signedOut())
-    // Drop cached data of the previous user.
-    dispatch(api.util.resetApiState())
-  }, [dispatch])
-
-  // Effects run after the new page is committed, so the private page (and its guard) is already gone here.
-  useEffect(() => {
-    if (signingOut.current && location.pathname === '/') {
-      signingOut.current = false
-      finishSignOut()
-    }
-  }, [location.pathname, finishSignOut])
 
   if (!user) {
     return (
@@ -59,20 +41,6 @@ export default function UserMenu(): ReactElement {
   }
 
   const close = (): void => setAnchor(null)
-
-  /**
-   * Signs out and goes home. Closing the session while a private page is still rendered would make its guard
-   * redirect to the login screen, so away from home the session is closed only once home is shown.
-   */
-  const signOut = (): void => {
-    close()
-    if (location.pathname === '/') {
-      finishSignOut()
-      return
-    }
-    signingOut.current = true
-    void navigate('/', { replace: true })
-  }
 
   return (
     <>
@@ -116,7 +84,12 @@ export default function UserMenu(): ReactElement {
             Store admin
           </MenuItem>
         )}
-        <MenuItem onClick={signOut}>
+        <MenuItem
+          onClick={() => {
+            close()
+            signOut()
+          }}
+        >
           <ListItemIcon>
             <LogoutRoundedIcon fontSize="small" />
           </ListItemIcon>
