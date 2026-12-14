@@ -31,6 +31,6 @@ describe('UserMenu', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
 
-    expect(screen.getByRole('menuitem', { name: 'Store admin' })).toHaveAttribute('href', '/admin')
+    expect(screen.getByRole('menuitem', { name: 'Store admin' })).toHaveAttribute('href', '/admin/products')
   })
 })

@@ -2,7 +2,9 @@ import { http, HttpResponse } from 'msw'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import AdminPage from '@/components/admin/admin-page'
+import AdminCategories from '@/components/admin/admin-categories'
+import AdminLayout from '@/components/admin/admin-layout'
+import AdminProducts from '@/components/admin/admin-products'
 import type { CategoryResponse, ProductResponse } from '@/payloads/responses/product'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
@@ -19,6 +21,23 @@ const record = async (request: Request): Promise<unknown> => {
   requests.push({ method: request.method, path: new URL(request.url).pathname, body })
   return body
 }
+
+/** Renders the store admin, as an administrator, at one of its sections. */
+const renderAdmin = (path: string) =>
+  renderWithProviders(<p>Unknown route</p>, {
+    path,
+    preloadedState: adminState,
+    routes: [
+      {
+        path: '/admin',
+        element: <AdminLayout />,
+        children: [
+          { path: 'products', element: <AdminProducts /> },
+          { path: 'categories', element: <AdminCategories /> },
+        ],
+      },
+    ],
+  })
 
 beforeEach(() => {
   products = [product(1, 'Classic Red Roses'), product(2, 'Jade Plant', { category: seedCategories[1] })]
@@ -64,9 +83,9 @@ beforeEach(() => {
   )
 })
 
-describe('AdminPage products', () => {
+describe('Store admin products', () => {
   it('lists the products with their category and price', async () => {
-    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+    renderAdmin('/admin/products')
 
     const rows = await screen.findAllByTestId('admin-product-row')
     expect(rows).toHaveLength(2)
@@ -75,7 +94,7 @@ describe('AdminPage products', () => {
   })
 
   it('validates and creates a product', async () => {
-    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+    renderAdmin('/admin/products')
     await screen.findAllByTestId('admin-product-row')
 
     await userEvent.click(screen.getByRole('button', { name: 'New product' }))
@@ -102,7 +121,7 @@ describe('AdminPage products', () => {
   })
 
   it('edits a product starting from its current data', async () => {
-    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+    renderAdmin('/admin/products')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit Jade Plant' }))
     const dialog = screen.getByRole('dialog', { name: 'Edit product' })
@@ -117,7 +136,7 @@ describe('AdminPage products', () => {
   })
 
   it('asks before deleting a product', async () => {
-    renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+    renderAdmin('/admin/products')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Classic Red Roses' }))
     const dialog = screen.getByRole('dialog', { name: 'Delete Classic Red Roses?' })
@@ -128,9 +147,9 @@ describe('AdminPage products', () => {
   })
 })
 
-describe('AdminPage categories', () => {
-  it('opens the categories tab from the URL and creates a category', async () => {
-    renderWithProviders(<AdminPage />, { path: '/admin?tab=categories', preloadedState: adminState })
+describe('Store admin categories', () => {
+  it('creates a category', async () => {
+    renderAdmin('/admin/categories')
     expect(await screen.findAllByTestId('admin-category-row')).toHaveLength(2)
 
     await userEvent.click(screen.getByRole('button', { name: 'New category' }))
@@ -148,7 +167,7 @@ describe('AdminPage categories', () => {
   })
 
   it('explains why a category with products cannot be deleted', async () => {
-    renderWithProviders(<AdminPage />, { path: '/admin?tab=categories', preloadedState: adminState })
+    renderAdmin('/admin/categories')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Bouquets' }))
     const dialog = screen.getByRole('dialog', { name: 'Delete Bouquets?' })
@@ -158,12 +177,28 @@ describe('AdminPage categories', () => {
     expect(requests).toContainEqual({ method: 'DELETE', path: '/api/categories/1', body: null })
   })
 
-  it('switches tabs and writes the tab to the URL', async () => {
-    const { router } = renderWithProviders(<AdminPage />, { path: '/admin', preloadedState: adminState })
+  it('moves between sections from the drawer', async () => {
+    const { router } = renderAdmin('/admin/products')
+    const menu = screen.getByRole('navigation', { name: 'Store admin' })
+    expect(within(menu).getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page')
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Categories' }))
+    await userEvent.click(within(menu).getByRole('link', { name: 'Categories' }))
 
-    expect(router.state.location.search).toBe('?tab=categories')
-    expect(await screen.findByRole('button', { name: 'New category' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/admin/categories')
+    expect(await screen.findByRole('heading', { name: 'Categories' })).toBeInTheDocument()
+    expect(within(menu).getByRole('link', { name: 'Categories' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('link', { name: 'Back to the shop' })).toHaveAttribute('href', '/products')
+  })
+
+  it('opens the drawer from a button on small screens and closes it after choosing', async () => {
+    const { router } = renderAdmin('/admin/categories')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open admin menu' }))
+    // While the drawer is open the rest of the page is hidden from assistive technology.
+    const drawer = await screen.findByRole('presentation')
+    await userEvent.click(within(drawer).getByRole('link', { name: 'Products' }))
+
+    expect(router.state.location.pathname).toBe('/admin/products')
+    await waitFor(() => expect(screen.queryByRole('presentation')).not.toBeInTheDocument())
   })
 })

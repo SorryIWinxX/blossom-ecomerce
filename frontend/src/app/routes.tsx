@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import AppLayout from '@/components/layout/app-layout'
 import PageLoader from '@/components/ui/page-loader'
 
@@ -53,7 +53,18 @@ export const routes: RouteObject[] = [
             children: [
               {
                 path: 'admin',
-                lazy: async () => ({ Component: (await import('@/components/admin/admin-page')).default }),
+                lazy: async () => ({ Component: (await import('@/components/admin/admin-layout')).default }),
+                children: [
+                  { index: true, element: <Navigate to="products" replace /> },
+                  {
+                    path: 'products',
+                    lazy: async () => ({ Component: (await import('@/components/admin/admin-products')).default }),
+                  },
+                  {
+                    path: 'categories',
+                    lazy: async () => ({ Component: (await import('@/components/admin/admin-categories')).default }),
+                  },
+                ],
               },
             ],
           },
