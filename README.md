@@ -46,6 +46,7 @@ Protected endpoints expect `Authorization: Bearer <token>`; errors always answer
 | POST | `/api/products` | admin | Create a product (201 with `Location`) |
 | PUT | `/api/products/{product-id}` | admin | Update a product |
 | DELETE | `/api/products/{product-id}` | admin | Remove a product from the catalog (logical delete, 204) |
+| POST | `/api/orders` | customer | Place an order `{items: [{productId, quantity}]}`: charges current prices and takes the stock in one transaction (201; 400 if malformed; 409 if a product is unavailable or short of stock) |
 
 The JWT secret and lifetime come from `JWT_SECRET` (at least 32 characters) and `JWT_EXPIRATION_MINUTES`.
 
