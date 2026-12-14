@@ -31,6 +31,7 @@ describe('UserMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
     expect(screen.getByText('Carla Customer')).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'My account' })).toHaveAttribute('href', '/account')
+    expect(screen.getByRole('menuitem', { name: 'My orders' })).toHaveAttribute('href', '/orders')
     expect(screen.queryByRole('menuitem', { name: 'Store admin' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
@@ -56,5 +57,7 @@ describe('UserMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }))
 
     expect(screen.getByRole('menuitem', { name: 'Store admin' })).toHaveAttribute('href', '/admin/products')
+    // Administrators place no orders.
+    expect(screen.queryByRole('menuitem', { name: 'My orders' })).not.toBeInTheDocument()
   })
 })

@@ -10,6 +10,7 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
 import { useAppSelector } from '@/app/hooks'
@@ -76,6 +77,14 @@ export default function UserMenu(): ReactElement {
           </ListItemIcon>
           My account
         </MenuItem>
+        {user.role === 'CUSTOMER' && (
+          <MenuItem component={RouterLink} to="/orders" onClick={close}>
+            <ListItemIcon>
+              <ReceiptLongRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            My orders
+          </MenuItem>
+        )}
         {user.role === 'ADMIN' && (
           <MenuItem component={RouterLink} to="/admin/products" onClick={close}>
             <ListItemIcon>

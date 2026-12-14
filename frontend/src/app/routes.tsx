@@ -36,6 +36,14 @@ const shopRoutes: RouteObject[] = [
         path: 'account',
         lazy: async () => ({ Component: (await import('@/components/account/account-page')).default }),
       },
+      {
+        path: 'orders',
+        lazy: async () => ({ Component: (await import('@/components/orders/orders-page')).default }),
+      },
+      {
+        path: 'orders/:orderId',
+        lazy: async () => ({ Component: (await import('@/components/orders/order-detail-page')).default }),
+      },
     ],
   },
   {
