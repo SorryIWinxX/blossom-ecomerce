@@ -25,7 +25,7 @@ interface AddToCartProps {
  * @returns the add-to-cart controls.
  *
  * @author Daniel La Rotta
- * @version 2026-12-13
+ * @version 2026-12-14
  * @since 1.0.0
  */
 export default function AddToCart({ product }: AddToCartProps): ReactElement {
@@ -56,6 +56,7 @@ export default function AddToCart({ product }: AddToCartProps): ReactElement {
         />
         <Button
           variant="contained"
+          color="secondary"
           size="large"
           startIcon={<AddShoppingCartRoundedIcon />}
           disabled={available === 0}
