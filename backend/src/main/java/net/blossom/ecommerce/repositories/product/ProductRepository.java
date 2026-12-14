@@ -1,5 +1,7 @@
 package net.blossom.ecommerce.repositories.product;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -8,7 +10,11 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
 import net.blossom.ecommerce.models.product.Product;
 
 /**
@@ -49,4 +55,15 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
      * @return {@code true} if the category has products.
      */
     boolean existsByCategoryId(Long categoryId);
+
+    /**
+     * Loads products and locks their rows until the transaction ends, so two orders cannot sell the same last unit.
+     * Rows are locked in id order, which keeps concurrent orders from waiting on each other in a circle (deadlock).
+     *
+     * @param ids product identifiers.
+     * @return the products that exist, active or not, in id order.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.id in :ids order by p.id")
+    List<Product> findAllForUpdate(@Param("ids") Collection<Long> ids);
 }

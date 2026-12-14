@@ -1,6 +1,7 @@
 import type { RootState } from '@/app/store'
 import type { AuthResponse } from '@/payloads/responses/auth'
 import type { PageResponse } from '@/payloads/responses/page'
+import type { CartItem } from '@/store/cart-slice'
 import type { ProductResponse } from '@/payloads/responses/product'
 
 /** Base URL of the API in tests (jsdom runs on http://localhost:3000). */
@@ -64,4 +65,23 @@ export const page = (content: ProductResponse[], totalElements = content.length)
   size: 12,
   totalElements,
   totalPages: Math.ceil(totalElements / 12),
+})
+
+/**
+ * Builds a cart line.
+ *
+ * @param productId product identifier.
+ * @param name product name.
+ * @param overrides other fields.
+ * @returns the cart item.
+ */
+export const cartItem = (productId: number, name: string, overrides: Partial<CartItem> = {}): CartItem => ({
+  productId,
+  name,
+  price: 10,
+  imageUrl: null,
+  category: categories[0],
+  stock: 20,
+  quantity: 1,
+  ...overrides,
 })

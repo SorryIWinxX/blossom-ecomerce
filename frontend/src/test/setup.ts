@@ -8,5 +8,6 @@ afterEach(() => {
   server.resetHandlers()
   cleanup()
   sessionStorage.clear()
+  localStorage.clear()
 })
 afterAll(() => server.close())

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import ProductDetailPage from '@/components/product-detail/product-detail-page'
 import { renderWithProviders } from '@/test/render'
@@ -45,5 +46,31 @@ describe('ProductDetailPage', () => {
     renderDetail('/products/abc')
 
     expect(screen.getByTestId('product-not-found')).toBeInTheDocument()
+  })
+
+  it('adds the chosen quantity to the cart, up to the units left', async () => {
+    server.use(http.get(`${API_URL}/products/5`, () => HttpResponse.json(product(5, 'Peace Lily', { stock: 3 }))))
+    const { store } = renderDetail('/products/5')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Increase Peace Lily' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+
+    expect(store.getState().cart.items).toMatchObject([{ productId: 5, quantity: 2 }])
+    expect(await screen.findByText('Added to your cart.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View cart' })).toHaveAttribute('href', '/cart')
+    expect(screen.getByTestId('in-cart')).toHaveTextContent('2 in your cart.')
+    // Only one unit is left to add.
+    expect(screen.getByRole('button', { name: 'Increase Peace Lily' })).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+    expect(screen.getByTestId('in-cart')).toHaveTextContent('3 in your cart, which is all we have.')
+    expect(screen.getByRole('button', { name: 'Add to cart' })).toBeDisabled()
+  })
+
+  it('cannot add products that are out of stock', async () => {
+    server.use(http.get(`${API_URL}/products/6`, () => HttpResponse.json(product(6, 'Bud Vase', { stock: 0 }))))
+    renderDetail('/products/6')
+
+    expect(await screen.findByRole('button', { name: 'Out of stock' })).toBeDisabled()
   })
 })
