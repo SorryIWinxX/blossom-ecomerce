@@ -43,18 +43,32 @@ const fade = (collapsed: boolean) => (theme: Theme) =>
   }) as const
 
 /**
+ * Side of the square every row starts with: the logo, each entry's icon area and the avatar. Collapsed, the sidebar
+ * is exactly one column of these squares, so everything lines up.
+ */
+const SQUARE = 40
+
+/** Size of the entry icons, centred in their square. */
+const ICON = 20
+
+/** Space between a square and its text. */
+const GAP = 12
+
+/**
  * Shared look of the sidebar entries: compact, rounded, quiet until hovered or selected. The padding is the same
- * open or collapsed, so the icon sits exactly in the middle of the 48 px wide collapsed entry and never moves.
+ * open or collapsed, so the icon stays centred in its square and never moves.
  */
 const itemSx = {
   borderRadius: '10px',
-  minHeight: 38,
-  px: '14px',
+  height: SQUARE,
+  py: 0,
+  px: `${String((SQUARE - ICON) / 2)}px`,
   mb: 0.25,
   color: 'text.secondary',
   '&:hover': { bgcolor: 'action.hover', color: 'text.primary' },
   '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'action.selected', color: 'text.primary' },
-  '& .MuiListItemIcon-root': { minWidth: 34, color: 'inherit' },
+  '& .MuiListItemIcon-root': { minWidth: ICON + GAP, color: 'inherit' },
+  '& .MuiListItemText-root': { my: 0 },
 } as const
 
 /** Properties of {@link SidebarItem}. */
@@ -119,7 +133,10 @@ function SidebarGroup({ label, collapsed, children }: SidebarGroupProps): ReactE
         variant="caption"
         color="text.secondary"
         aria-hidden={collapsed}
-        sx={[{ display: 'block', height: 28, lineHeight: '28px', px: '14px', fontWeight: 500 }, fade(collapsed)]}
+        sx={[
+          { display: 'block', height: 28, lineHeight: '28px', px: `${String((SQUARE - ICON) / 2)}px`, fontWeight: 500 },
+          fade(collapsed),
+        ]}
       >
         {label}
       </Typography>
@@ -156,23 +173,20 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
 
   return (
     <Stack sx={{ height: '100%', p: 1, overflow: 'hidden' }}>
-      <Stack
-        direction="row"
-        spacing={1.25}
-        sx={{ alignItems: 'center', p: 1, minHeight: 52 }}
-      >
+      {/* As tall as the page's top bar plus its panel border, so the logo sits on the bar's centre line. */}
+      <Stack direction="row" sx={{ alignItems: 'center', height: 58, gap: `${String(GAP)}px`, flexShrink: 0 }}>
         <Box
           sx={{
-            width: 32,
-            height: 32,
+            width: SQUARE,
+            height: SQUARE,
             flexShrink: 0,
-            borderRadius: '9px',
+            borderRadius: '10px',
             background: brand.gradient,
             display: 'grid',
             placeItems: 'center',
           }}
         >
-          <BrandLogo kind="icon" tone="white" height={18} />
+          <BrandLogo kind="icon" tone="white" height={22} />
         </Box>
         <Box aria-hidden={collapsed} sx={[{ minWidth: 0 }, fade(collapsed)]}>
           <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }}>Blossom</Typography>
@@ -214,14 +228,25 @@ export default function AdminSidebar({ collapsed, onNavigate }: AdminSidebarProp
             onClick={(event) => setAnchor(event.currentTarget)}
             sx={{
               borderRadius: '10px',
-              p: 1,
-              gap: 1.25,
+              p: 0,
+              pr: 1,
+              gap: `${String(GAP)}px`,
               justifyContent: 'flex-start',
               textAlign: 'left',
               '&:hover': { bgcolor: 'action.hover' },
             }}
           >
-            <Avatar variant="rounded" sx={{ width: 32, height: 32, borderRadius: '9px', bgcolor: 'primary.main', fontSize: '0.85rem' }}>
+            <Avatar
+              variant="rounded"
+              sx={{
+                width: SQUARE,
+                height: SQUARE,
+                flexShrink: 0,
+                borderRadius: '10px',
+                bgcolor: 'primary.main',
+                fontSize: '0.9rem',
+              }}
+            >
               {initials(user.fullName)}
             </Avatar>
             <Stack

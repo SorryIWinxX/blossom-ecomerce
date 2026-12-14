@@ -18,8 +18,8 @@ import { ADMIN_SECTIONS } from '@/components/admin/admin-sections'
 import AdminSidebar from '@/components/admin/admin-sidebar'
 import ColorModeToggle from '@/components/layout/color-mode-toggle'
 
-/** Width of the sidebar, open and collapsed to icons. */
-const SIDEBAR_WIDTH = { expanded: 256, collapsed: 64 } as const
+/** Width of the sidebar, open and collapsed to icons (one 40 px column plus 8 px on each side). */
+const SIDEBAR_WIDTH = { expanded: 256, collapsed: 56 } as const
 
 /** `localStorage` key remembering whether the sidebar is collapsed. */
 export const SIDEBAR_STORAGE_KEY = 'blossom-admin-sidebar'
