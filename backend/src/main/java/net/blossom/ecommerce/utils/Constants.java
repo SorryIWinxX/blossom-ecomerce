@@ -32,6 +32,9 @@ public final class Constants {
     /** Categories of the catalog. */
     public static final String CATEGORIES_PATH = API_BASE_PATH + "/categories";
 
+    /** Base path of the order endpoints. */
+    public static final String ORDERS_PATH = API_BASE_PATH + "/orders";
+
     // Health
 
     /** Status reported when the application and its database are reachable. */
@@ -45,4 +48,7 @@ public final class Constants {
 
     /** Method-security expression of the endpoints only administrators can call. */
     public static final String ADMIN_ONLY = "hasRole('ADMIN')";
+
+    /** Method-security expression of the endpoints only customers can call. */
+    public static final String CUSTOMER_ONLY = "hasRole('CUSTOMER')";
 }
