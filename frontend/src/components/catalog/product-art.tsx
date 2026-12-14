@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import Box from '@mui/material/Box'
 import { brand } from '@/app/brand'
 import blueFlower from '@/assets/illustrations/blue-flower.svg'
@@ -26,24 +26,29 @@ interface ProductArtProps {
 }
 
 /**
- * Picture of a product: its photo when it has one, otherwise the illustration of its category over the brand
- * gradient, slightly tilted per product so a grid of the same category does not look repeated. It fills its
+ * Picture of a product: its photo when it has one and it loads, otherwise the illustration of its category over the
+ * brand gradient, slightly tilted per product so a grid of the same category does not look repeated. It fills its
  * parent, which sets the size and shape.
  *
  * @param props product to picture.
  * @returns the product picture.
  *
  * @author Daniel La Rotta
- * @version 2026-12-12
+ * @version 2026-12-13
  * @since 1.0.0
  */
 export default function ProductArt({ product }: ProductArtProps): ReactElement {
-  if (product.imageUrl) {
+  // The URL whose photo failed to load; a new URL gets its own chance.
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
+
+  if (product.imageUrl && product.imageUrl !== brokenUrl) {
+    const url = product.imageUrl
     return (
       <Box
         component="img"
-        src={product.imageUrl}
+        src={url}
         alt={product.name}
+        onError={() => setBrokenUrl(url)}
         sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
       />
     )

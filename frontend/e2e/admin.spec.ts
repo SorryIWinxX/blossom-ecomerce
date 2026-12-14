@@ -68,12 +68,21 @@ test.describe('store admin', () => {
     await expect(page).toHaveURL('/admin/products')
     await page.getByLabel('Search products').fill(name)
     await expect(page.getByTestId('admin-product-row')).toHaveCount(1)
+    // Without a photo, the row pictures the product with its category illustration.
+    const thumbnail = page.getByTestId('admin-product-image')
+    await expect(thumbnail.getByRole('img', { name, includeHidden: true })).toBeVisible()
     await page.getByRole('button', { name: `Edit ${name}` }).click()
     const edit = page.getByRole('dialog', { name: 'Edit product' })
     await expect(edit.getByLabel('Price')).toHaveValue('39.90')
     await edit.getByLabel('Price').fill('42')
+    const photoUrl = new URL('/favicon.svg', page.url()).href
+    await edit.getByLabel('Image URL').fill(photoUrl)
     await edit.getByRole('button', { name: 'Save changes' }).click()
     await expect(page.getByTestId('admin-product-row')).toContainText('$42.00')
+    // With a photo, the row shows it.
+    const photo = thumbnail.locator('img')
+    await expect(photo).toHaveAttribute('src', photoUrl)
+    await expect.poll(() => photo.evaluate((img) => (img as unknown as { naturalWidth: number }).naturalWidth)).toBeGreaterThan(0)
 
     await page.getByRole('button', { name: `Delete ${name}` }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Delete product' }).click()
