@@ -118,6 +118,9 @@ export const theme = createTheme({
           borderRadius: 14,
           backgroundColor: theme.vars.palette.background.paper,
           '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: brand.lavender },
+          // The floating label sits on the border, half outside the field. In dark mode the field's fill is darker
+          // than dialogs and cards, so it would split the label in two shades; a see-through field keeps it whole.
+          ...theme.applyStyles('dark', { backgroundColor: 'transparent' }),
         }),
       },
     },
