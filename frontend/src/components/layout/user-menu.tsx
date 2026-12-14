@@ -16,6 +16,7 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
 import { useAppSelector } from '@/app/hooks'
 import { useSignOut } from '@/components/auth/sign-out'
 import { selectCurrentUser } from '@/store/auth-slice'
+import VisuallyHidden from '@/components/ui/visually-hidden'
 import { initials } from '@/utils/initials'
 
 /**
@@ -25,7 +26,7 @@ import { initials } from '@/utils/initials'
  * @returns the user menu.
  *
  * @author Daniel La Rotta
- * @version 2026-12-13
+ * @version 2026-12-14
  * @since 1.0.0
  */
 export default function UserMenu(): ReactElement {
@@ -35,7 +36,7 @@ export default function UserMenu(): ReactElement {
 
   if (!user) {
     return (
-      <Button component={RouterLink} to="/login" variant="outlined">
+      <Button component={RouterLink} to="/login" variant="outlined" sx={{ px: { xs: 1.5, sm: 2.5 }, flexShrink: 0 }}>
         Sign in
       </Button>
     )
@@ -46,12 +47,13 @@ export default function UserMenu(): ReactElement {
   return (
     <>
       <IconButton
-        aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(event.currentTarget)}
         sx={{ p: 0.5 }}
       >
+        {/* Named by its content, "Account menu" and the initials, so the name holds what is shown. */}
+        <VisuallyHidden>Account menu</VisuallyHidden>
         <Avatar sx={{ width: 36, height: 36, bgcolor: 'primary.main', fontSize: '0.95rem' }}>
           {initials(user.fullName)}
         </Avatar>

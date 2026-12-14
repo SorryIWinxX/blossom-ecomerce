@@ -50,6 +50,8 @@ export const theme = createTheme({
         secondary: { main: brand.lime, light: brand.limeLight, dark: '#7A9C04', contrastText: brand.logo },
         success: { main: brand.leaf, contrastText: brand.white },
         error: { main: brand.error },
+        // MUI's default orange reads at about 3:1 on white; this amber keeps "Only 3 left" and "Pending" above 4.5:1.
+        warning: { main: '#A65000' },
         text: { primary: brand.text, secondary: alpha(brand.text, 0.7), heading: brand.heading },
         background: { default: brand.surface, paper: brand.white },
         divider: alpha(brand.violet, 0.12),
@@ -90,6 +92,17 @@ export const theme = createTheme({
           '&:active': { transform: 'scale(0.97)' },
         },
         sizeLarge: { paddingBlock: 12, paddingInline: 28, fontSize: '1rem' },
+      },
+    },
+    MuiButtonBase: {
+      styleOverrides: {
+        // MUI marks keyboard focus with a faint ripple only; a ring in the brand colour shows it on every surface.
+        root: ({ theme }) => ({
+          '&.Mui-focusVisible': {
+            outline: `2px solid ${theme.vars.palette.primary.main}`,
+            outlineOffset: 2,
+          },
+        }),
       },
     },
     MuiCard: {

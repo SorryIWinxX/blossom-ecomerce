@@ -16,6 +16,7 @@ import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined'
 import type { AdminOutletContext } from '@/components/admin/admin-context'
 import { ADMIN_SECTIONS } from '@/components/admin/admin-sections'
 import AdminSidebar from '@/components/admin/admin-sidebar'
+import SkipLink, { MAIN_CONTENT_ID } from '@/components/ui/skip-link'
 import ColorModeToggle from '@/components/layout/color-mode-toggle'
 
 /** Width of the sidebar, open and collapsed to icons (one 40 px column plus 8 px on each side). */
@@ -37,12 +38,13 @@ export const SIDEBAR_STORAGE_KEY = 'blossom-admin-sidebar'
  * @returns the admin layout.
  *
  * @author Daniel La Rotta
- * @version 2026-12-13
+ * @version 2026-12-14
  * @since 1.0.0
  */
 export default function AdminLayout(): ReactElement {
   const theme = useTheme()
   const desktop = useMediaQuery(theme.breakpoints.up('md'))
+  const roomForTrail = useMediaQuery(theme.breakpoints.up('sm'))
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'collapsed')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -76,6 +78,7 @@ export default function AdminLayout(): ReactElement {
 
   return (
     <Box sx={{ display: 'flex', height: '100dvh', bgcolor: 'background.default' }}>
+      <SkipLink />
       <Box
         component="aside"
         data-testid="admin-sidebar"
@@ -131,11 +134,14 @@ export default function AdminLayout(): ReactElement {
             </Tooltip>
             <Divider orientation="vertical" sx={{ height: 18, alignSelf: 'center', mx: 0.5 }} />
             <Breadcrumbs aria-label="Breadcrumb" sx={{ fontSize: '0.92rem' }}>
-              <Typography color="text.secondary" sx={{ fontSize: 'inherit', display: { xs: 'none', sm: 'block' } }}>
-                Store admin
-              </Typography>
+              {/* Left out, not hidden, on phones: a hidden crumb would leave its separator behind. */}
+              {roomForTrail && (
+                <Typography color="text.secondary" sx={{ fontSize: 'inherit' }}>
+                  Store admin
+                </Typography>
+              )}
               {section && (
-                <Typography color="text.primary" sx={{ fontSize: 'inherit', fontWeight: 600 }}>
+                <Typography color="text.primary" aria-current="page" sx={{ fontSize: 'inherit', fontWeight: 600 }}>
                   {section.label}
                 </Typography>
               )}
@@ -144,7 +150,12 @@ export default function AdminLayout(): ReactElement {
               <ColorModeToggle />
             </Box>
           </Stack>
-          <Box component="main" sx={{ flex: 1, overflow: 'auto', px: { xs: 2, sm: 3, md: 4 }, py: { xs: 3, md: 4 } }}>
+          <Box
+            component="main"
+            id={MAIN_CONTENT_ID}
+            tabIndex={-1}
+            sx={{ flex: 1, overflow: 'auto', outline: 'none', px: { xs: 2, sm: 3, md: 4 }, py: { xs: 3, md: 4 } }}
+          >
             <Outlet context={context} />
           </Box>
         </Box>
