@@ -26,7 +26,8 @@ TypeScript single-page app built with Material UI, and PostgreSQL 16, all packag
 - Register and sign in. Forms are validated as you type, and the session ends when the token expires.
 - Browse the catalog and filter it by name, category and price range, with sorting and paging. Filters live in the
   URL, so any search can be shared.
-- Open a product to see its picture, price and stock.
+- See the newest products in the home hero, and add any product to the cart straight from the hero or the shop
+  with its lime quick add button, or open it to see its picture, price and stock.
 - Use a shopping cart that survives a reload: add, remove and change quantities within the stock.
 - Place an order. Prices and stock are checked again on the server, and an error explains what ran out.
 - Read the order history, newest first, and open each order with its lines and total.
@@ -46,7 +47,7 @@ TypeScript single-page app built with Material UI, and PostgreSQL 16, all packag
 ## Demo
 
 **Video:** [`docs/demo/blossom-demo.webm`](docs/demo/blossom-demo.webm), about 35 seconds. It walks through
-registration, sign in, listing and search, product detail, cart, order creation, order detail, order history, dark
+registration, sign in, listing and search, product detail, adding to the cart from the shop, cart, order creation, order detail, order history, dark
 mode and the store admin.
 
 | Registration / login | Listing and search | Order creation | Order history |
@@ -54,9 +55,9 @@ mode and the store admin.
 | ![Register](docs/screenshots/02-register.png) | ![Search](docs/screenshots/05-search.png) | ![Cart](docs/screenshots/07-cart.png) | ![Order history](docs/screenshots/10-order-history.png) |
 | ![Sign in](docs/screenshots/03-login.png) | ![Product detail](docs/screenshots/06-product-detail.png) | ![Order placed](docs/screenshots/08-order-placed.png) | ![Order detail](docs/screenshots/09-order-detail.png) |
 
-| Home | Dark mode | Store admin | Phone |
-|---|---|---|---|
-| ![Home](docs/screenshots/01-home.png) | ![Dark mode](docs/screenshots/11-catalog-dark.png) | ![Admin products](docs/screenshots/12-admin-products.png) | ![Phone](docs/screenshots/14-mobile-catalog.png) |
+| Home with the newest products | Quick add from the shop | Dark mode | Store admin | Phone |
+|---|---|---|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Quick add](docs/screenshots/16-quick-add.png) | ![Dark mode](docs/screenshots/11-catalog-dark.png) | ![Admin products](docs/screenshots/12-admin-products.png) | ![Phone](docs/screenshots/14-mobile-catalog.png) |
 
 The screenshots and the video are produced by a Playwright script (`frontend/demo/demo.spec.ts`), so they can be
 recorded again at any time with `cd frontend && npm run docs:demo` while the stack is running. The ones committed here

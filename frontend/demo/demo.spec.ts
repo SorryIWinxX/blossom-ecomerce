@@ -65,6 +65,7 @@ test('records the customer journey and the store admin', async ({ browser, reque
     await page.evaluate(() => localStorage.setItem('mui-mode', 'light'))
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByTestId('showcase-product')).toHaveCount(3)
     await shoot(page, '01-home')
 
     // Registration signs the customer in straight away.
@@ -102,8 +103,11 @@ test('records the customer journey and the store admin', async ({ browser, reque
     await page.getByRole('button', { name: `Increase ${BOUGHT[0]}` }).click()
     await shoot(page, '06-product-detail')
     await page.getByRole('button', { name: 'Add to cart' }).click()
-    await page.goto(`/products/${String(products[1].id)}`)
-    await page.getByRole('button', { name: 'Add to cart' }).click()
+    // The second product goes to the cart straight from the shop, with the quick add button.
+    await page.goto(`/products?q=${encodeURIComponent(BOUGHT[1])}`)
+    await page.getByTestId('product-card').getByRole('button', { name: `Add ${BOUGHT[1]} to cart` }).click()
+    await expect(page.getByRole('alert')).toContainText(`${BOUGHT[1]} added to your cart.`)
+    await shoot(page, '16-quick-add')
     await page.getByRole('link', { name: 'Cart, 3 items' }).click()
     await expect(page.getByTestId('cart-line')).toHaveCount(2)
     await shoot(page, '07-cart')
